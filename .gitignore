@@ -2,7 +2,8 @@
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
 .obsidian/graph.json
-.obsidian/plugins/obsidian-git/data.json
+.obsidian/community-plugins.json
+.obsidian/plugins/
 .trash/
 
 # === 2. AI 本地索引与向量缓存（体积巨大，严禁推上 GitHub！）===
