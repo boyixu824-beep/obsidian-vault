@@ -1,0 +1,18 @@
+# === 1. Obsidian 设备差异与高频冲突文件（必须忽略）===
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/graph.json
+.obsidian/plugins/obsidian-git/data.json
+.trash/
+
+# === 2. AI 本地索引与向量缓存（体积巨大，严禁推上 GitHub！）===
+.smart-env/
+.copilot/
+**/.embeddings/
+
+# === 3. 操作系统与编辑器临时文件 ===
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
