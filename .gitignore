@@ -28,3 +28,9 @@ desktop.ini
 20_Projects/螺丝机/附件说明书/
 20_Projects/螺丝机/附件说明书.7z
 20_Projects/螺丝机/**/*.zip
+
+
+
+
+# Ignore Smart Environment folder
+.smart-env
