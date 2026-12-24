@@ -1,0 +1,30 @@
+DEVICE:59
+;MODULE:中转平台二维码读取器
+;MODULE_TYPE:0
+RUNG_COMMENT
+;中转平台二维码读取/❶ 中转平台二维码开始读取 设为 ON，执行读取请求。
+LDP 中转平台二维码开始读取
+OR PLC给二维码读取器.ReadStartReq;Reading Start Request
+ANB 二维码读取器给PLC.ReadCmplt ; Reading Complete
+ANB 屏蔽二维码读取器
+OUT PLC给二维码读取器.ReadStartReq;Reading Start Request
+RUNG_COMMENT
+;读取完成后把二维码传给自己的存储器里/❷二维码读取器给PLC.PrstReadCmplt.PrstReadCmplt（读取完成）变为 ON 后，将读取的字符串存入 中转平台二维码数据存储[#1] ～（读取字符串）。
+LDP 二维码读取器给PLC.ReadCmplt ; Reading Complete
+FUN StringMove 二维码读取器给PLC.ReadData 中转平台二维码数据存储[#1];Read Data
+RUNG_COMMENT
+;二维码读取完成信号映射
+LD 二维码读取器给PLC.ReadCmplt  ; Reading Complete
+OUT 中转平台二维码读取完成信号
+RUNG_COMMENT
+;读取完成后清零/❸ 同时将 PLC给二维码读取器.ReadCmpltClr（读取完成清除）设为 ON。
+LD 二维码读取器给PLC.ReadCmplt  ; Reading Complete
+ANB _AlwaysOn            ; 始终ON
+OR 中转平台二维码读取完成信号清除
+OUT PLC给二维码读取器.ReadCmpltClr;Reading Complete Clear
+LD 屏蔽二维码读取器
+SET 中转平台二维码读取完成信号清除
+LDB 屏蔽二维码读取器
+RES 中转平台二维码读取完成信号清除
+END
+ENDH

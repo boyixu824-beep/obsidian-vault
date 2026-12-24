@@ -1,0 +1,34 @@
+DEVICE:59
+;MODULE:自动运行
+;MODULE_TYPE:0
+LDP 程序_启动按钮
+OR 自动单步运行中
+LD HMI_单步连续
+ANB 自动单步运行中
+ORB HMI_单步连续
+ANL
+ANB 程序_停止按钮
+AND 手自动切换
+ANB 总报警
+AND HMI_回原完成
+ANB HMI_回原中
+ANB 整机全部工位排出完成
+OUT 自动单步运行中
+LDP 自动单步运行中
+OR HMI_单步连续
+SET 右机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+RES 右机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+RES 左机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+SET 左机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+SET 运行时间计时开始
+LDF 自动单步运行中
+ORF HMI_单步连续
+OR 总报警
+OR 停止按钮                  ; I14.5
+RES 右机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+SET 右机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+SET 左机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+RES 左机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+RES 运行时间计时开始
+END
+ENDH

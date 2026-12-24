@@ -1,0 +1,48 @@
+DEVICE:59
+;MODULE:机器人心跳
+;MODULE_TYPE:0
+AREA_ST
+;
+;//左机器人心跳
+;IF 左机器人输入BYTE变量[14]=1 THEN
+;左机器人输出BYTE变量[14]:=1;
+;ELSE
+;左机器人输出BYTE变量[14]:=0;
+;END_IF;
+;
+;TON3(In := 自动单步运行中 AND (左机器人输入BYTE变量[14]=0), PT := t#10S );
+;TON5(In := 自动单步运行中 AND (左机器人输入BYTE变量[14]=1), PT := t#10S );
+;//左机器人心跳报警
+;IF TON3.Q OR TON5.Q THEN
+;程序报警[16]:=TRUE;
+;END_IF;
+;
+;
+;
+;//右机器人心跳
+;IF 右机器人输入BYTE变量[14]=1 THEN
+;右机器人输出BYTE变量[14]:=1;
+;ELSE
+;右机器人输出BYTE变量[14]:=0;
+;END_IF;
+;
+;TON4(In := 自动单步运行中 AND (右机器人输入BYTE变量[14]=0 ), PT := t#10S );
+;TON6(In := 自动单步运行中 AND (右机器人输入BYTE变量[14]=1 ), PT := t#10S );
+;//右机器人心跳报警
+;IF TON4.Q OR TON6.Q THEN
+;程序报警[20]:=TRUE;
+;END_IF;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+END
+ENDH

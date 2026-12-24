@@ -1,0 +1,35 @@
+// InstParseVersion: V1.02
+Start:
+/*放产品程序*/
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.Pro_DongZuo.value == 6 THEN
+    t_p.FangCP = t_p.FangCP_1
+ELSIF t_p.Pro_DongZuo.value == 7 THEN
+    t_p.FangCP = t_p.FangCP_2
+ELSE
+    Stop{}
+ENDIF
+/*放产品上*/
+MovJ{P=t_p.fangCP_GuoDu1,B="RELATIVE"}
+MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+/*放产品位*/
+MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+--MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+MovL{P=t_p.FangCP,V=t_s.V100,B="FINE"}
+/*气缸*/
+SetDO8421{beginPort=14,endPort=15,setV=2}
+SetDO8421{beginPort=16,endPort=17,setV=2}
+SetDO8421{beginPort=18,endPort=19,setV=2}
+SetDO8421{beginPort=20,endPort=21,setV=2}
+/*真空*/
+Wait{T=t_p.INT_zk}
+SetDO8421{beginPort=14,endPort=21,setV=0}
+t_p.REAL_YouLiao.value = 1
+/*放产品上*/
+MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+--MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+/*原点*/
+MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

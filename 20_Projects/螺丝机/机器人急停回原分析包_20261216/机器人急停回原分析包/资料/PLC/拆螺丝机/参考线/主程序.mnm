@@ -1,0 +1,207 @@
+DEVICE:59
+;MODULE:主程序
+;MODULE_TYPE:0
+LD _AlwaysOn             ; 始终ON
+OUT 机器人通电                ; R34100
+RUNG_COMMENT
+;按钮映射----------------------------------------------------------------------------------------------------------------------------
+LD HMI_启动
+OR 启动按钮                  ; I14.4
+OUT 程序_启动按钮
+LD HMI_停止
+OR 停止按钮                  ; I14.5
+LDB _AlwaysOn            ; 始终ON
+ANB 主体I0安全门锁定            ; R34000
+ORL
+OUT 程序_停止按钮
+LD HMI_整机初始化
+LD 整机初始化                 ; I14.3
+FBEAND TON TON1 T#1s ???
+ORL
+OUT 程序_整机初始化
+LDP 复位按钮                 ; I14.6
+OR HMI_报警清除
+OUT 报警清除
+LDB 急停按钮                 ; I14.9
+OR HMI_急停
+LDB 左机器人输入BYTE变量[#10]    ; 机器人给PLC 急停
+ANB _AlwaysOn            ; 始终ON
+ORL
+LDB 右机器人输入BYTE变量[#10]    ; 机器人给PLC 急停
+ANB _AlwaysOn            ; 始终ON
+ORL
+OUT 程序_急停按钮
+LDP 手自动模式切换              ; I14.2
+SET 触摸屏自动全局窗口            ; 触发全局窗口
+RES 用于显示自动按钮             ; 用于显示自动按钮
+LDB 手自动模式切换              ; I14.2
+RES 触摸屏自动全局窗口            ; 触发全局窗口
+SET 用于显示自动按钮             ; 用于显示自动按钮
+CON
+RES HMI_手自动切换
+LD HMI_手自动切换
+OUT 手自动切换
+LD 手自动模式切换               ; I14.2
+ANB _AlwaysOn            ; 始终ON
+SET HMI_手自动切换
+LDB 手自动模式切换              ; I14.2
+ANB _AlwaysOn            ; 始终ON
+RES HMI_手自动切换
+LD HMI_空运行
+OUT 空运行
+LD HMI_单步连续
+OUT 单步连续
+RUNG_COMMENT
+;按钮指示灯映射----------------------------------------------------------------------------------------------------------------------------
+LD 启动按钮                  ; I14.4
+LD _Clock1s              ; 1s时钟脉冲(duty50%)
+ANB 自动单步运行中
+OR 自动单步运行中
+AND 手自动切换
+ANB 总报警
+AND hmi_回原完成
+ORL
+OUT 启动指示灯                ; Q12.6
+LD 停止按钮                  ; I14.5
+OUT 停止指示灯                ; Q12.7
+LD 复位按钮                  ; I14.6
+LD 总报警
+AND _Clock1s             ; 1s时钟脉冲(duty50%)
+ORL
+OUT 复位指示灯                ; Q12.8
+LD 外部按钮蜂鸣器屏蔽辅助
+OUT 蜂鸣器指示灯               ; Q12.9
+LD 整机初始化                 ; I14.3
+LD HMI_回原中
+AND _Clock1s             ; 1s时钟脉冲(duty50%)
+ORL
+OR hmi_回原完成
+OUT 整机初始化指示灯             ; Q12.5
+LD HMI_蜂鸣器屏蔽
+RES 外部按钮蜂鸣器屏蔽辅助
+LDP 蜂鸣器屏蔽按钮              ; I14.7
+RES HMI_蜂鸣器屏蔽
+LD 外部按钮蜂鸣器屏蔽辅助
+OR HMI_蜂鸣器屏蔽
+OUT 蜂鸣器屏蔽
+RUNG_COMMENT
+;三色灯----------------------------------------------------------------------------------------------------------------------------
+LDP 总报警
+RES 外部按钮蜂鸣器屏蔽辅助
+LDP 蜂鸣器屏蔽按钮              ; I14.7
+MPS
+AND 外部按钮蜂鸣器屏蔽辅助
+RES 外部按钮蜂鸣器屏蔽辅助
+OUT 单按钮辅助
+MPP
+ANB 单按钮辅助
+SET 外部按钮蜂鸣器屏蔽辅助
+LD 总报警
+MPS
+ANB 午觉时间
+OUT 安全围栏三色灯_红            ; Q10.0
+OUT 按钮架三色灯_红             ; Q12.0
+MPP
+LDB 蜂鸣器屏蔽
+AND _Clock1s             ; 1s时钟脉冲(duty50%)
+ANL
+OUT 围栏三色灯_蜂鸣器            ; Q10.15
+OUT 按钮架三色灯_蜂鸣器           ; Q12.10
+LD 自动单步运行中
+ANB 安全围栏三色灯_红            ; Q10.0
+ANB 安全围栏三色灯_红            ; Q10.0
+ANB 午觉时间
+OUT 安全围栏三色灯_绿            ; Q10.1
+OUT 按钮架三色灯_绿             ; Q12.1
+LD _Clock1s              ; 1s时钟脉冲(duty50%)
+AND 程序提醒汇总
+OR _AlwaysOn             ; 始终ON
+OR 黄灯辅助
+LD hmi_回原完成
+LD _Clock1s              ; 1s时钟脉冲(duty50%)
+ANB hmi_回原完成
+ORL
+ANL
+ANB 安全围栏三色灯_红            ; Q10.0
+ANB 安全围栏三色灯_红            ; Q10.0
+ANB 安全围栏三色灯_绿            ; Q10.1
+ANB 安全围栏三色灯_绿            ; Q10.1
+ANB 午觉时间
+OUT 安全围栏三色灯_黄            ; Q10.2
+OUT 按钮架三色灯_黄             ; Q12.2
+LD 盖板黄色指示灯2              ; Q10.4
+OR 载具绿灯                  ; Q11.10
+OR 入料黄色指示灯1              ; Q10.3
+OR 入料口黄灯                 ; Q11.7
+OUT 黄灯辅助
+RUNG_COMMENT
+;
+LD _AlwaysOn             ; 始终ON
+FBCALL 产能良品计数功能块 产能计数功能块1 全部清零 产能加1 当前产量 当前良品 良品加1;载板数  盖板数
+LDB 手自动切换
+MPS
+AND MR001                ; 触发相机拍照位1
+MPS
+MEP
+MOV #1 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+MRD
+AND MR002                ; 触发相机拍照位2
+MPS
+MEP
+MOV #2 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+MRD
+AND MR003                ; 触发相机拍照位3
+MPS
+MEP
+MOV #3 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+MRD
+AND MR004                ; 触发相机拍照位4
+MPS
+MEP
+MOV #4 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+MRD
+AND MR005                ; 触发相机拍照位5
+MPS
+MEP
+MOV #5 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+MRD
+AND MR006                ; 触发相机拍照位6
+MPS
+MEP
+MOV #6 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+MRD
+AND MR007                ; 触发相机拍照位7
+MPS
+MEP
+MOV #7 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+MPP
+AND MR008                ; 触发相机拍照位8
+MPS
+MEP
+MOV #8 触发相机拍照            ; 触发相机拍照
+MPP
+MEF
+MOV #0 触发相机拍照            ; 触发相机拍照
+END
+ENDH

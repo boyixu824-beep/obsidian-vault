@@ -3,5 +3,8 @@
   "newFileFolderPath": "00_Inbox",
   "attachmentFolderPath": "./assets",
   "newLinkFormat": "relative",
-  "alwaysUpdateLinks": true
+  "alwaysUpdateLinks": true,
+  "userIgnoreFilters": [
+    "20_Projects/螺丝机/附件说明书/"
+  ]
 }

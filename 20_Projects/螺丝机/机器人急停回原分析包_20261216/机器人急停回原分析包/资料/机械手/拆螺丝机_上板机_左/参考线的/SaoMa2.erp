@@ -1,0 +1,81 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_SaoMaJiShu.value = 1
+t_p.INT_CPB.value = 11
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+MovL{P=t_p.SaoMa1_1,B="FINE"}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+SaoMa1:
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 25 or t_p.DongZuo.value == 28",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.DongZuo.value == 28 THEN
+    t_p.SaoMa_NG = t_g.SaoMa1 [ t_p.INT_SaoMaJiShu.value ]
+    t_p.INT_SaoMaJiShu.value = t_p.INT_SaoMaJiShu.value + 1
+    MovL{P=t_p.SaoMa_NG,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 0",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    Wait{T=30}
+    GOTO SaoMa1
+ELSIF t_p.DongZuo.value == 25 THEN
+ENDIF
+t_p.INT_SaoMaJiShu.value = 1
+MovL{P=t_p.SaoMa2_1,B="FINE"}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+SaoMa2:
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 26 or t_p.DongZuo.value == 29",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.DongZuo.value == 29 THEN
+    t_p.SaoMa_NG = t_g.SaoMa2 [ t_p.INT_SaoMaJiShu.value ]
+    t_p.INT_SaoMaJiShu.value = t_p.INT_SaoMaJiShu.value + 1
+    MovL{P=t_p.SaoMa_NG,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 0",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    Wait{T=30}
+    GOTO SaoMa2
+ELSIF t_p.DongZuo.value == 26 THEN
+ENDIF
+t_p.INT_SaoMaJiShu.value = 1
+MovL{P=t_p.SaoMa3_1,B="FINE"}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+SaoMa3:
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 27 or t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.DongZuo.value == 30 THEN
+    t_p.SaoMa_NG = t_g.SaoMa3 [ t_p.INT_SaoMaJiShu.value ]
+    t_p.INT_SaoMaJiShu.value = t_p.INT_SaoMaJiShu.value + 1
+    MovL{P=t_p.SaoMa_NG,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 0",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    Wait{T=30}
+    GOTO SaoMa3
+ELSIF t_p.DongZuo.value == 28 THEN
+ENDIF
+t_p.INT_SaoMaJiShu.value = 1
+MovL{P=t_p.SaoMa4_1,B="FINE"}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+SaoMa4:
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 6 or t_p.DongZuo.value == 31 or t_p.DongZuo.value == 7",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.DongZuo.value == 31 THEN
+    t_p.SaoMa_NG = t_g.SaoMa4 [ t_p.INT_SaoMaJiShu.value ]
+    t_p.INT_SaoMaJiShu.value = t_p.INT_SaoMaJiShu.value + 1
+    MovL{P=t_p.SaoMa_NG,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 0",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+    Wait{T=30}
+    GOTO SaoMa4
+ELSIF t_p.DongZuo.value == 6 or t_p.DongZuo.value == 7 THEN
+    t_p.Pro_DongZuo.value = 0
+ENDIF
+End;

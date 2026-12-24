@@ -1,0 +1,41 @@
+// InstParseVersion: V1.02
+Start:
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+/*获取放板位*/
+t_p.FangBan = t_g.FangBan [ t_p.Pro_DongZuo.value ]
+t_p.FBgd = t_g.FangBanGDW [ t_p.Pro_DongZuo.value ]
+t_p.INT_ZhongZhuan.value = 3
+MovJ{P=t_p.Fang_BanGD1,B="RELATIVE"}
+t_p.INT_ZhongZhuan.value = 4
+MovJ{P=t_p.Fang_BanGD,B="RELATIVE",C=t_s.C30}
+/*放板上*/
+t_p.INT_ZhongZhuan.value = 5
+--MovJ{P=t_p.Fang_BanGD2,B="RELATIVE"}
+t_p.INT_ZhongZhuan.value = 6
+MovJ{P=t_p.FBgd,V=t_s.V300,B="RELATIVE"}
+t_p.INT_ZhongZhuan.value = 7
+MovLOffset{RP=t_p.FangBan,TP=t_p.DCPOS_FangB_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+MovLOffset{RP=t_p.FangBan,TP=t_p.DCPOS_FangBanPYW,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="FINE"}
+t_p.INT_ZhongZhuan.value = 8
+--MovJOffset{RP=t_p.FangBan,TP=t_p.DCPOS_FangB_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*放板前*/
+--MovLOffset{RP=t_p.FangBan,TP=t_p.DCPOS_FangB_Q,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+/*放板位*/
+MovLOffsetC{RP=t_p.FangBan,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V1000,B="FINE"}
+t_p.INT_ZhongZhuan.value = 9
+MovL{P=t_p.FangBan,V=t_s.V100,B="FINE"}
+t_p.INT_ZhongZhuan.value = 10
+SetDO8421{beginPort=10,endPort=11,setV=1}
+/*放板前*/
+MovLOffset{RP=t_p.FangBan,TP=t_p.DCPOS_FangB_Q,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+Wait{T=1500}
+t_p.INT_ZhongZhuan.value = 11
+/*放完板板退出*/
+MovLOffset{RP=t_p.FangBan,TP=t_p.DCPOS_FangB_QS,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+t_p.INT_ZhongZhuan.value = 12
+/*回原点*/
+MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+/*记忆清除*/
+t_p.REAL_YouLiao.value = 1
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

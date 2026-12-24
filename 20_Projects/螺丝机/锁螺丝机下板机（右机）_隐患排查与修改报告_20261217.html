@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锁螺丝机下板机（右机）：隐患排查与修改报告</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2433;--sub:#5b6475;--line:#dde1e8;--acc:#2563eb;--ok:#15803d;--bad:#dc2626;--warn:#b45309;--grid:#e3e6ec;--prod:#64748b;--zone:#7c3aed;--wire:#3b4048;--new:#0b7a4b;--newbg:#e3f5ec;--del:#b42318;--delbg:#fdecea;--chg:#9a5b00;--chgbg:#fff3d6;--code:#f1f2f4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141c;--card:#171e29;--ink:#e6eaf2;--sub:#9aa4b6;--line:#2a3343;--acc:#60a5fa;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--grid:#232c3a;--prod:#94a3b8;--zone:#a78bfa;--wire:#c3c8cf;--new:#4cc38a;--newbg:#173628;--del:#ff7b72;--delbg:#3d1d1b;--chg:#f0b44c;--chgbg:#3a2c10;--code:#272a2f}}
+:root[data-theme="dark"]{--bg:#0f141c;--card:#171e29;--ink:#e6eaf2;--sub:#9aa4b6;--line:#2a3343;--acc:#60a5fa;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--grid:#232c3a;--prod:#94a3b8;--zone:#a78bfa;--wire:#c3c8cf;--new:#4cc38a;--newbg:#173628;--del:#ff7b72;--delbg:#3d1d1b;--chg:#f0b44c;--chgbg:#3a2c10;--code:#272a2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+header{padding:18px 16px 8px;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.hd-l{min-width:260px;flex:1}
+.hd-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--sub);font-size:13px}
+nav.tabs{max-width:1240px;margin:auto;padding:6px 16px 8px;display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid transparent}
+nav.tabs a{font-size:13px;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--card);cursor:pointer;user-select:none}
+nav.tabs a.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1240px;margin:auto;padding:0 16px 40px}
+section.page{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+.page[hidden]{display:none}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px}
+p{margin:8px 0}
+ul,ol{margin:6px 0 10px 20px;padding:0}
+li{margin:4px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--acc) 8%,transparent);white-space:nowrap}
+.tw{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin:1px 4px 1px 0;white-space:nowrap;font-weight:bold}
+.t-ok{background:var(--newbg);color:var(--new)}
+.t-bad{background:var(--delbg);color:var(--del)}
+.t-warn{background:var(--chgbg);color:var(--chg)}
+.t-plc{background:color-mix(in srgb,var(--zone) 16%,transparent);color:var(--zone)}
+.t-acc{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+button{font:inherit;font-size:13px;padding:5px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:hover{filter:brightness(.97)}
+.hint{font-size:12.5px;color:var(--sub)}
+code{font-family:Consolas,monospace;font-size:12.5px;background:color-mix(in srgb,var(--sub) 12%,transparent);padding:1px 4px;border-radius:4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}
+.kv>div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--card)}
+.kv>div>b:first-child{display:block;margin-bottom:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0 14px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.kpi .num{font-size:24px;font-weight:bold;line-height:1.2;margin:2px 0}
+.kpi.bad .num{color:var(--del)}.kpi.warn .num{color:var(--chg)}.kpi.ok .num{color:var(--new)}.kpi.acc .num{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.warn{border-left:4px solid var(--chg);background:var(--chgbg);padding:10px 14px;border-radius:8px;margin:10px 0}
+.danger{border-left:4px solid var(--del);background:var(--delbg);padding:10px 14px;border-radius:8px;margin:10px 0}
+.good{border-left:4px solid var(--new);background:var(--newbg);padding:10px 14px;border-radius:8px;margin:10px 0}
+.rung{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+.rung .hd{padding:8px 14px;border-bottom:1px solid var(--line);font-weight:bold}
+.rung .nt{padding:6px 14px;color:var(--sub);font-size:13.5px}
+.rung .sv{overflow-x:auto;padding:6px 8px}
+.df{font:12.5px/1.55 Consolas,monospace;background:var(--code);padding:10px 12px;border-radius:8px;overflow-x:auto;white-space:pre;margin:6px 0 12px;border:1px solid var(--line)}
+.df .a{background:var(--newbg);color:var(--new);display:inline-block;min-width:100%}
+.df .d{background:var(--delbg);color:var(--del);display:inline-block;min-width:100%}
+.df .h{color:var(--sub);font-weight:bold}
+.pager{display:flex;gap:8px;margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+.pager a{font-size:14px;color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:5px 12px;background:var(--card)}
+.pager a.nx{margin-left:auto}
+.ckbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:10px 0}
+.barwrap{flex:1;min-width:180px;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.barfill{height:100%;width:0%;background:var(--new);transition:width .2s}
+.cklist{list-style:none;margin:10px 0;padding:0}
+.cklist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:flex;gap:10px;align-items:flex-start;background:var(--card)}
+.cklist li.done{background:color-mix(in srgb,var(--newbg) 45%,var(--card));border-color:color-mix(in srgb,var(--new) 45%,var(--line))}
+.cklist input[type=checkbox]{width:18px;height:18px;margin-top:3px;flex:0 0 auto;cursor:pointer}
+.cklist .ct{flex:1}
+.cklist .ct b{display:block;margin-bottom:2px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:8px 0}
+.cols3>div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+@media print{
+  nav.tabs,.hd-r,.pager,.ckbar button{display:none!important}
+  .page[hidden]{display:block!important}
+  section.page{break-inside:avoid-page;border:1px solid #ccc;margin:10px 0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd-l">
+    <h1>锁螺丝机下板机（右机）：隐患排查与修改报告</h1>
+    <div class="sub">2026-12-17 · 基于 12-16 机械手发版包与 12-15 版 PLC 源码交叉核验 · 离线网页，双击即开 · 全部未上机</div>
+  </div>
+  <div class="hd-r">
+    <button type="button" id="btnAll" title="展开所有页面便于打印或通读">展开全部</button>
+    <button type="button" id="btnTheme" title="切换浅色或深色模式">切换深/浅色</button>
+  </div>
+</header>
+<nav class="tabs"></nav>
+<main>
+
+<!-- ==================== 第 1 页：总览 ==================== -->
+<section class="page" id="p1" data-t="先看这里">
+  <h2>1 先看这里</h2>
+  <p><b>核心结论：上传的发版包（<code>锁螺丝机下板机（右机）_改好的程序_20261216回原不带板版.zip</code>）内全部 21 个机械手源码文件（<code>.erp/.erd</code>）与分析包中 <code>改好的</code> 逐字节（SHA-256）完全一致，无需覆盖源码。</b>对照 12 月 15 日版 PLC 源码做双边交叉核对后，共发现 <b>4 处高危/必卡停隐患</b>、<b>2 处中风险错位与路径差异</b>、<b>2 项待上机实测/索引核验项</b>。</p>
+
+  <div class="kpis">
+    <div class="kpi bad"><div class="hint">高危 / 必卡停或干涉风险</div><div class="num">4 处</div><div class="hint">含发版包漏发的 2 条 PLC 必改项</div></div>
+    <div class="kpi warn"><div class="hint">中风险 / 错位与轨迹差异</div><div class="num">2 处</div><div class="hint">报警口全错位 + 26 口悬空 + MovJ 残留</div></div>
+    <div class="kpi acc"><div class="hint">待实测 / 加载核验</div><div class="num">2 处</div><div class="hint">最远倒回耗时(&lt;150s) + .var 缺 27 项</div></div>
+    <div class="kpi ok"><div class="hint">发版包 vs 分析包源码比对</div><div class="num">21 / 21 一致</div><div class="hint">SHA-256 校验完全相同，未改原件</div></div>
+  </div>
+
+  <div class="card">
+    <h3>发版包里多出了什么，又漏了什么</h3>
+    <p>相比分析包里的纯程序目录，这个发版压缩包多出 4 类现场交付物：<code>说明_先看这个.md</code>、两份离线 PLC 指引网页（<code>PLC要改的5处_锁螺丝机_20261216.html</code>、<code>PLC要加的互锁_下板机回原拆两段_20261216.html</code>），以及示教器导入用工程骨架（<code>zhongwei_2_GAI.var</code>、<code>VarC/</code>、<code>VarE/</code>、<code>GlobalProg.er/</code>）。</p>
+    <div class="danger"><b>最容易踩的坑：</b><code>说明_先看这个.md</code> 里让现场配合改的两份 PLC 网页只覆盖了已知 9 条中的前 7 条，<b>漏发了第 8 条（真空 3 报警看错）和第 9 条（托举有板急停后安全位信号永久丢失）</b>。若按包里文档导入并只改那两份网页，这两处上线必卡停。</div>
+  </div>
+
+  <div class="card">
+    <h3>7 项排查问题总表（按危害程度排序，点“详看”跳对应页）</h3>
+    <div class="tw">
+      <table>
+        <tr><th>#</th><th>风险</th><th>在哪（示教器/PLC 行号）</th><th>触发条件</th><th>后果</th><th>责任侧</th><th>证据等级</th><th>详看</th></tr>
+        <tr>
+          <td>1</td><td><span class="tag t-bad">高危</span></td>
+          <td><code>ZhongZhuan</code> 0051~0086<br><code>init2</code> 0116/0159~0162<br>PLC <code>整机初始化</code> 第15/20步</td>
+          <td>夹住板后、托举 4 个气缸未缩回前（等 17/18/12 或等 15 期间）急停→整机回原</td>
+          <td>PLC 第 15 步先叫机械手回原，第 20 步才缩托举；<code>Ban5</code> 直接 Z+80 提板，<b>可能撞/拉坏托举机构</b>；且漏搬 MES <code>上抛数据.Robot_R</code></td>
+          <td><span class="tag t-plc">机 + PLC</span></td>
+          <td>【核过】<br>干涉【拿不准】</td>
+          <td><a href="#p2">第 2 页</a></td>
+        </tr>
+        <tr>
+          <td>2</td><td><span class="tag t-bad">高危·必卡</span></td>
+          <td><code>说明_先看这个.md</code> 51~53行<br>PLC <code>报警清除</code> 125/416行<br><code>SM3</code> 第90步、<code>SM2</code> 1713行</td>
+          <td>① 托举上有板时急停再启动；② 右机第 3 路真空抽不上</td>
+          <td><b>发版包漏发 PLC 第 8、9 条</b>：① 托举永久等不到安全位，不发 1；② 真空 3 报警误读 <code>[2]</code>，永远不报 <code>[30]</code> 不退回</td>
+          <td><span class="tag t-plc">PLC（漏附）</span></td>
+          <td>【核过】</td>
+          <td><a href="#p3">第 3 页</a></td>
+        </tr>
+        <tr>
+          <td>3</td><td><span class="tag t-bad">高危·必卡</span></td>
+          <td><code>init2</code> 0015~0113、0542~0544<br>PLC <code>报警清除</code> 278行<br><code>SM6</code> 第30步 170/179行</td>
+          <td>手吸产品（<code>REAL_YouLiao=3</code>）时人工拿走产品 → 按记忆清除 → 整机回原</td>
+          <td><code>init2</code> 只有有料 5 看 <code>SimDI16</code>，有料 3 不看；停在 <code>qlhtggd_1</code> 仍报 <code>3</code>，PLC 死等有料=1，<b>再启动卡死</b></td>
+          <td><span class="tag t-acc">机械手</span></td>
+          <td>【核过】</td>
+          <td><a href="#p4">第 4 页</a></td>
+        </tr>
+        <tr>
+          <td>4</td><td><span class="tag t-bad">中高危</span></td>
+          <td><code>init2</code> 0252~0272、0296~0324<br><code>main</code> 0009~0011<br><code>XuZuo</code> 0008/0013</td>
+          <td><code>REAL_YouLiao=2</code> 时按 <code>INT_Ban=4</code> 或 <code>33~39</code> 退回 <code>Home</code>（或 <code>0</code> 退出）</td>
+          <td>退回 <code>Home</code> 漏设 <code>REAL_YouLiao=1</code>，<code>main</code> 0009 误进 <code>XuZuo</code>，收到 2/3 从 <code>Home</code> <b>直接 MovJ 飞向 <code>qhgd_5</code></b></td>
+          <td><span class="tag t-acc">机械手</span></td>
+          <td>【核过】</td>
+          <td><a href="#p5">第 5 页</a></td>
+        </tr>
+        <tr>
+          <td>5</td><td><span class="tag t-warn">中危</span></td>
+          <td><code>prjglobal.erd</code> 104~107行<br>PLC <code>报警清除</code> 430/437/444行</td>
+          <td>夹爪/激光感应器 17/18/11/12 超时 3 秒不亮触发报警</td>
+          <td><code>SimDO23/24/25</code> 与 PLC <code>[6]/[7]/[8]</code> 含义全错位；<code>SimDO26_JiaJu</code>（12号口）映射到 <b><code>[9]</code>，全 PLC 无人读取</b></td>
+          <td><span class="tag t-plc">机 + PLC</span></td>
+          <td>【核过】</td>
+          <td><a href="#p6">第 6 页</a></td>
+        </tr>
+        <tr>
+          <td>6</td><td><span class="tag t-warn">中低危</span></td>
+          <td><code>ZhongZhuan</code> 0252<br><code>init2</code> 0002/0211/0477<br>PLC <code>整机初始化</code> 273行</td>
+          <td>① 正常与回原放板上方；② 最远处急停倒回翻转台全程耗时</td>
+          <td>① <code>XuZuo</code>/<code>init2</code> 0203 已改 <code>MovLOffsetC</code>，<code>ZhongZhuan</code> 0252 仍是 <code>MovJOffsetC</code>；② <code>SetOverRide{V=5}</code> 下全程是否 &lt;150s 需实测</td>
+          <td><span class="tag t-acc">机械手</span></td>
+          <td>【核过】<br>耗时【拿不准】</td>
+          <td><a href="#p7">第 7 页</a></td>
+        </tr>
+        <tr>
+          <td>7</td><td><span class="tag t-acc">待核验</span></td>
+          <td><code>zhongwei_2_GAI.var</code><br><code>VarE/init2.var</code></td>
+          <td>在示教器或 ESTUN Editor 中导入并重新加载本发版工程</td>
+          <td>主 <code>.var</code> 缺 27 个新增变量及 <code>@init2</code>/<code>@XuZuo</code> 索引；需确认控制器按 <code>.erp/.erd</code> 自动重建，不报变量未定义</td>
+          <td><span class="tag t-acc">发版索引</span></td>
+          <td>【核过】<br>加载【拿不准】</td>
+          <td><a href="#p7">第 7 页</a></td>
+        </tr>
+      </table>
+    </div>
+    <p class="hint">注：本报告机械手行号均为<b>示教器行号</b>（<code>.erp</code> 文件行号 − 1）；PLC 行号为 <code>.mnm</code> 文件行号。所有结论未经过实机验证。</p>
+  </div>
+</section>
+
+<!-- ==================== 第 2 页：问题 1 ==================== -->
+<section class="page" id="p2" data-t="1. 取板未缩缸提板">
+  <h2>2 取板夹紧后、托举未缩回前急停回原（高危）</h2>
+  <p>正常流程下，右机取板夹紧后必须死等 PLC 发 <code>15</code>（表示出料托举 4 个气缸已缩回让位）才敢垂直抬升 80mm 飞走；但<b>整机回原时 PLC 先叫机械手回原，等机械手回完了才缩这 4 个气缸</b>，顺序正好反了。</p>
+
+  <div class="kv">
+    <div>
+      <b>现在：托举还没缩回，机械手就往上提板（可能撞）</b>
+      <svg viewBox="0 0 360 398" style="display:block;width:100%;max-width:440px;margin:6px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="现在：托举未缩回机械手先提板">
+        <line x1="92" y1="40" x2="92" y2="362" stroke="var(--line)" stroke-width="2"/>
+        <line x1="268" y1="40" x2="268" y2="362" stroke="var(--line)" stroke-width="2"/>
+        <rect x="16" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="92" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">右机械手（下板）</text>
+        <rect x="192" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="268" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">PLC（整机初始化）</text>
+        <rect x="16" y="48" width="152" height="54" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="92" y="66" text-anchor="middle" font-size="12.5" fill="var(--ink)">ZhongZhuan 0047~0082</text>
+        <text x="92" y="83" text-anchor="middle" font-size="12.5" fill="var(--ink)">夹紧→Ban=5→等 17/18/12</text>
+        <text x="92" y="98" text-anchor="middle" font-size="11.5" fill="var(--sub)">（或等 PLC 发 15 时拍急停）</text>
+        <rect x="192" y="48" width="152" height="54" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="268" y="68" text-anchor="middle" font-size="12.5" fill="var(--ink)">出料托举 4 个气缸</text>
+        <text x="268" y="86" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">仍在伸出顶起位置</text>
+        <line x1="268" y1="134" x2="101" y2="134" stroke="var(--wire)" stroke-width="2"/><polygon points="92,134 101,129 101,139" fill="var(--wire)"/>
+        <text x="180" y="126" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--ink)">第 15 步（254行）：先叫机械手回原</text>
+        <rect x="16" y="148" width="152" height="68" rx="6" fill="var(--card)" stroke="var(--del)" stroke-width="1.8"/>
+        <text x="92" y="168" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">init2 0116 / 0159~0162</text>
+        <text x="92" y="186" text-anchor="middle" font-size="12.5" fill="var(--del)">Ban5 直接 Z+80 垂直提板</text>
+        <text x="92" y="204" text-anchor="middle" font-size="12.5" fill="var(--del)">再 X+150/Z+300 去翻转台</text>
+        <rect x="192" y="156" width="152" height="46" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="268" y="176" text-anchor="middle" font-size="12.5" fill="var(--ink)">死等：右机器人复位完成</text>
+        <text x="268" y="194" text-anchor="middle" font-size="12" fill="var(--sub)">（此时还没去第 20 步）</text>
+        <line x1="92" y1="246" x2="259" y2="246" stroke="var(--wire)" stroke-width="2"/><polygon points="268,246 259,241 259,251" fill="var(--wire)"/>
+        <text x="180" y="238" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--ink)">回原完成信号</text>
+        <rect x="192" y="260" width="152" height="54" rx="6" fill="var(--card)" stroke="var(--chg)" stroke-width="1.6"/>
+        <text x="268" y="280" text-anchor="middle" font-size="12.5" fill="var(--chg)">第 20 步（282~289行）</text>
+        <text x="268" y="298" text-anchor="middle" font-size="12.5" fill="var(--chg)">此时才缩回 #13/#43/#12/#11</text>
+        <rect x="16" y="324" width="328" height="32" rx="6" fill="var(--delbg)" stroke="var(--del)" stroke-width="1.4"/>
+        <text x="180" y="344" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--del)">风险：① 托举未缩直接提板可能挂撞 ② SM3 第120步未走，MES条码丢失</text>
+      </svg>
+    </div>
+    <div>
+      <b>改好以后：PLC 先缩托举，再叫回原（或未收 15 先松爪）</b>
+      <svg viewBox="0 0 360 398" style="display:block;width:100%;max-width:440px;margin:6px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="改好以后：先缩回托举再叫回原">
+        <line x1="92" y1="40" x2="92" y2="362" stroke="var(--line)" stroke-width="2"/>
+        <line x1="268" y1="40" x2="268" y2="362" stroke="var(--line)" stroke-width="2"/>
+        <rect x="16" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="92" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">右机械手（下板）</text>
+        <rect x="192" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="268" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">PLC（整机初始化）</text>
+        <rect x="16" y="48" width="152" height="50" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="92" y="68" text-anchor="middle" font-size="12.5" fill="var(--ink)">取板夹紧后急停</text>
+        <text x="92" y="86" text-anchor="middle" font-size="12.5" fill="var(--ink)">Ban 记为 5（或未收15前=40）</text>
+        <rect x="192" y="48" width="152" height="62" rx="6" fill="var(--card)" stroke="var(--new)" stroke-width="1.8"/>
+        <text x="268" y="68" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--new)">机械手回原之前（新）</text>
+        <text x="268" y="86" text-anchor="middle" font-size="12.5" fill="var(--new)">若无托举记忆（已回 1）</text>
+        <text x="268" y="102" text-anchor="middle" font-size="12" fill="var(--new)">先缩回 #13/#43/#12/#11 到位</text>
+        <line x1="268" y1="142" x2="101" y2="142" stroke="var(--new)" stroke-width="2"/><polygon points="92,142 101,137 101,147" fill="var(--new)"/>
+        <text x="180" y="134" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--new)">确认气缸缩回后，再叫机械手回原</text>
+        <rect x="16" y="158" width="152" height="62" rx="6" fill="var(--card)" stroke="var(--new)" stroke-width="1.6"/>
+        <text x="92" y="178" text-anchor="middle" font-size="12.5" fill="var(--new)">托举已缩回，安全空间已让出</text>
+        <text x="92" y="196" text-anchor="middle" font-size="12.5" fill="var(--new)">Ban5 Z+80 提板 → 放翻转台</text>
+        <text x="92" y="212" text-anchor="middle" font-size="12" fill="var(--new)">有料 2 → 5，空手回 Home</text>
+        <line x1="92" y1="252" x2="259" y2="252" stroke="var(--wire)" stroke-width="2"/><polygon points="268,252 259,247 259,257" fill="var(--wire)"/>
+        <text x="180" y="244" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--ink)">回原完成</text>
+        <rect x="192" y="266" width="152" height="46" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="268" y="286" text-anchor="middle" font-size="12.5" fill="var(--ink)">请求电镀线记忆亮着</text>
+        <text x="268" y="303" text-anchor="middle" font-size="12" fill="var(--ink)">按启动再发 2 / 3 接续</text>
+        <rect x="16" y="324" width="328" height="32" rx="6" fill="var(--newbg)" stroke="var(--new)" stroke-width="1.4"/>
+        <text x="180" y="344" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--new)">不挂撞托举机构；同步在 SM3 第100步搬移 MES 数据可防丢码</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="warn"><b>【拿不准，需现场看一眼】：</b>托举无杆/顶升气缸（<code>#11/#12/#13/#43</code>）未缩回时，机械手在 <code>Qu_ZhongZHuan</code> 垂直往上提 80mm（<code>DCPOS_QuZz_3</code>，<code>prjglobal.erd</code> 36行）究竟会不会挂到托举定位销或治具挡边，纸面上算不出来。<b>如果不会挂撞，只剩 MES 数据问题；如果会挂撞，必须改。</b></div>
+
+  <div class="card">
+    <h3>附带发现的 2 个隐蔽连带点</h3>
+    <ul>
+      <li><b>1. 取板 0048~0053 短窗口错位（【核过】）</b>：<code>ZhongZhuan</code> 示教器 0048 就把 <code>INT_Ban</code> 设成了 <code>5</code>，而 0051 才设 <code>REAL_YouLiao = 2</code>、0053 才回码 <code>1</code>。若在 0048~0050（等 0.5 秒期间）急停，此时 <code>REAL_YouLiao</code> 还是 <code>1</code>（空手），<code>init2</code> 0392 会进“空手 + <code>Ban=5</code>”先松爪退回；但若恰好在 0051（设完有料=2）之后、0053（回码 1）之前急停，PLC 还记着托举有板、机械手回原却把板搬去翻转台报有料 <code>5</code>，启动后 PLC 发 <code>1</code> 而机械手只认 <code>2/3</code>（不过因为是 2 行内无阻塞指令，概率极低）。</li>
+      <li><b>2. MES 上抛数据丢失（【核过】）</b>：<code>SM3_出料托举工位_步序17.mnm</code> 是在第 120 步收到 <code>15</code> 之后（178~213 行）才把 <code>上抛数据.Slide_Table_OUT</code> 搬进 <code>上抛数据.Robot_R</code>；而 <code>请求电镀线记忆</code> 在第 100 步收到 <code>1</code> 就置位了（148 行）。只要在第 100~120 步之间急停回原，第 120 步就不会再执行，这一板的 MES 载具/产品条码会丢失。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>改法参考（二选一，建议方案 A）</h3>
+    <ul>
+      <li><b>方案 A（优先，只需改 PLC 或把缩缸提到第 15 步前）：</b>在 <code>整机初始化.mnm</code> 第 15 步（机械手回原）之前，把第 20 步中“<code>ANB 出料托举工位有载板记忆</code> → 缩回 <code>#13/#43/#12/#11</code> 并确认缩回到位”的逻辑提前执行；并把 <code>SM3</code> 第 120 步搬移 <code>上抛数据.Robot_R</code> 提前到第 100 步收到 <code>1</code> 时执行（需负责 PLC 的人确认现场扫码时机）。</li>
+      <li><b>方案 B（若不能改 PLC 步序，改机械手）：</b>在 <code>ZhongZhuan</code> 0048 先记 <code>INT_Ban = 40</code>（代表“夹紧但未收到 15，托举还没缩”），收到 <code>15</code> 后 0085 才改为 <code>INT_Ban = 5</code>；在 <code>init2</code> 把 <code>INT_Ban == 40</code> 改走“原位松爪 → 退回 Home → 不改有料或先确认无记忆”，彻底避免在托举上提板。<b>注意：</b>若 <code>REAL_YouLiao</code> 在 0051~0082 已经触发了 <code>SM3</code> 第 100 步清托举记忆，则方案 B 松爪后 PLC 会找不到托举记忆，故<b>方案 A 最稳妥</b>。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ==================== 第 3 页：问题 2（漏发 PLC 第 8、9 条） ==================== -->
+<section class="page" id="p3" data-t="2. 漏发 PLC 第 8/9 项">
+  <h2>3 发版包漏发 PLC 第 8、9 处必改项（高危·必卡停）</h2>
+  <p>对照分析包里的 <code>9_改动记录和已知问题.md</code>，12 月 15 日版 PLC 共有 <b>9 处</b>要改；但发版包附带的 2 个离线网页只覆盖了第 1~7 处，<b>遗漏了第 8、第 9 处</b>。</p>
+
+  <div class="card">
+    <h3>发版包 PLC 指引覆盖核对表</h3>
+    <div class="tw">
+      <table>
+        <tr><th>序号</th><th>PLC 缺陷所在位置</th><th>包含在发版包哪个网页里？</th><th>不改会怎样</th></tr>
+        <tr><td>1~5</td><td><code>SM1</code> 第50步、<code>中转台1/2</code> 第220/230/310步、<code>中转台1</code> 扫码&lt;4/&gt;4</td><td><span class="tag t-ok">已包含</span> <code>PLC要改的5处_锁螺丝机_20261216.html</code></td><td>正常生产必卡停 / 扫码失败4次卡死</td></tr>
+        <tr><td>6~7</td><td><code>SM6_入料阻挡1</code> 第30步（2支）、<code>SM2_载板移栽</code> 第1040步</td><td><span class="tag t-ok">已包含</span> <code>PLC要加的互锁_下板机回原拆两段_20261216.html</code></td><td>回原再启动抢发 21 或提前上第 2 块板</td></tr>
+        <tr><td><b>8</b></td><td><code>报警清除.mnm</code> 第 416 行（右机真空 3 报警）</td><td><span class="tag t-bad">漏发！两份网页都没写</span></td><td>第 3 路真空漏吸时 PLC 永远收不到报警、<b>不发 30，死等</b></td></tr>
+        <tr><td><b>9</b></td><td><code>载板移栽工位给托举工位安全位信号</code>（急停清掉后无恢复）</td><td><span class="tag t-bad">漏发！两份网页都没写</span></td><td>托举上有板时急停 → 回原再启动，<b>托举永久卡在第 90 步不发 1</b></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3>漏发项 #9：托举上有板急停，再启动永久卡死</h3>
+  <div class="kv">
+    <div>
+      <b>现在：安全位信号被急停清掉，再也没人置位</b>
+      <svg viewBox="0 0 360 350" style="display:block;width:100%;max-width:440px;margin:6px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="现在：安全位信号急停清掉后永久丢失">
+        <line x1="92" y1="40" x2="92" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <line x1="268" y1="40" x2="268" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <rect x="16" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="92" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">载板移栽 / 整机回原</text>
+        <rect x="192" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="268" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">SM3 出料托举工位</text>
+        <rect x="192" y="48" width="152" height="50" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="268" y="68" text-anchor="middle" font-size="12.5" fill="var(--ink)">板已送上出料托举</text>
+        <text x="268" y="86" text-anchor="middle" font-size="12.5" fill="var(--ink)">托举顶起（有载板记忆=ON）</text>
+        <rect x="16" y="108" width="152" height="52" rx="6" fill="var(--card)" stroke="var(--del)" stroke-width="1.8"/>
+        <text x="92" y="128" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">拍急停（报警清除 125行）</text>
+        <text x="92" y="146" text-anchor="middle" font-size="12" fill="var(--del)">载板移栽安全位信号 := FALSE</text>
+        <rect x="16" y="172" width="152" height="52" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="92" y="192" text-anchor="middle" font-size="12.5" fill="var(--ink)">整机回原：第 100 步</text>
+        <text x="92" y="210" text-anchor="middle" font-size="12" fill="var(--ink)">移栽 X/Y 已回到接料安全位</text>
+        <rect x="192" y="172" width="152" height="52" rx="6" fill="var(--card)" stroke="var(--del)" stroke-width="1.6"/>
+        <text x="268" y="192" text-anchor="middle" font-size="12.5" fill="var(--del)">启动后：第 10→90 步</text>
+        <text x="268" y="210" text-anchor="middle" font-size="12" fill="var(--del)">等“移栽安全位信号”=ON</text>
+        <rect x="16" y="236" width="328" height="44" rx="6" fill="var(--card)" stroke="var(--del)" stroke-width="1.6"/>
+        <text x="180" y="254" text-anchor="middle" font-size="12" fill="var(--del)">全 PLC 只有 SM2 第 1060 步（1713行）会再 SET 该信号</text>
+        <text x="180" y="271" text-anchor="middle" font-size="12" fill="var(--del)">但 SM2 早已回第 0 步，正在等第 1040 步的安全位信号</text>
+        <text x="180" y="302" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--del)">双方卡死：托举不发 1，移栽也送不了下一块</text>
+      </svg>
+    </div>
+    <div>
+      <b>改好以后：整机回原收尾补置位安全位信号</b>
+      <svg viewBox="0 0 360 350" style="display:block;width:100%;max-width:440px;margin:6px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="改好以后：回原收尾恢复安全位信号">
+        <line x1="92" y1="40" x2="92" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <line x1="268" y1="40" x2="268" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <rect x="16" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="92" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">载板移栽 / 整机回原</text>
+        <rect x="192" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="268" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">SM3 出料托举工位</text>
+        <rect x="192" y="48" width="152" height="50" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="268" y="68" text-anchor="middle" font-size="12.5" fill="var(--ink)">板已送上出料托举</text>
+        <text x="268" y="86" text-anchor="middle" font-size="12.5" fill="var(--ink)">有载板记忆 = ON</text>
+        <rect x="16" y="108" width="152" height="52" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="92" y="128" text-anchor="middle" font-size="12.5" fill="var(--ink)">拍急停清安全位信号</text>
+        <text x="92" y="146" text-anchor="middle" font-size="12" fill="var(--ink)">避免未回原前误动作</text>
+        <rect x="16" y="172" width="152" height="66" rx="6" fill="var(--card)" stroke="var(--new)" stroke-width="1.8"/>
+        <text x="92" y="192" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--new)">整机初始化 第 110 步（新）</text>
+        <text x="92" y="209" text-anchor="middle" font-size="12" fill="var(--new)">移栽轴已回安全接料位</text>
+        <text x="92" y="226" text-anchor="middle" font-size="12" fill="var(--new)">若有板记忆→SET 安全位信号</text>
+        <line x1="92" y1="264" x2="259" y2="264" stroke="var(--new)" stroke-width="2"/><polygon points="268,264 259,259 259,269" fill="var(--new)"/>
+        <text x="180" y="256" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--new)">按启动：第 90 步条件满足 → 跳第 100 步发 1</text>
+        <text x="180" y="302" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--new)">机械手正常取走板，第 100 步完成清安全位（接第 6/7 处互锁）</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="ladders" data-set="漏发9-SM3第90步"></div>
+
+  <div class="df"><span class="h">文件：整机初始化.mnm 第 110 步 ST 段（636~656 行）</span>
+ ;...
+ ;螺丝机二维码读取完成信号清除:=FALSE;
+<span class="a">+IF 出料托举工位有载板记忆 THEN</span>
+<span class="a">+    载板移栽工位给托举工位安全位信号:=TRUE;</span>
+<span class="a">+END_IF;</span>
+ ;HMI_回原完成:=TRUE;
+ ;DM8:=12;//触摸屏页切换</div>
+  <p class="hint">注：必须和发版包里“第 6、7 处互锁（<code>ANB 请求电镀线记忆</code>）”一起改，否则若第 1 块板还在翻转台、第 2 块在托举上时回原，恢复安全位后会同时向机械手发 <code>1</code> 和 <code>2/3</code>。</p>
+
+  <h3>漏发项 #8：右机真空 3 报警看成第 2 路</h3>
+  <p><code>报警清除.mnm</code> 第 416 行复制了上一句，把 <code>右机器人当前状态反馈[3]</code> 写成了 <code>[2]</code>。结果：当第 3 路吸盘（<code>DI_zk3</code> / <code>SimDO_20</code>，<code>main</code> 0117~0132行）没吸住时，机械手发 <code>[3]</code> 并死等 PLC 发 <code>30</code>；而 PLC 收不到 <code>程序报警[30]</code>，继续等机械手回 <code>21</code>，两边互等。</p>
+  <div class="df"><span class="h">文件：报警清除.mnm 415~419 行</span>
+ ;//右机器人报警真空3报警
+<span class="d">-;R_TRIG7(CLK := 右机器人当前状态反馈[2]);</span>
+<span class="a">+;R_TRIG7(CLK := 右机器人当前状态反馈[3]);</span>
+ ;IF R_TRIG7.Q  THEN
+ ;程序报警[30]:=TRUE;
+ ;END_IF;</div>
+</section>
+
+<!-- ==================== 第 4 页：问题 3 ==================== -->
+<section class="page" id="p4" data-t="3. 产品态清记忆失效">
+  <h2>4 产品态（有料 = 3）回原不响应“记忆清除”（高危·必卡停）</h2>
+  <p>触摸屏按“记忆清除”后，PLC 在 <code>报警清除.mnm</code> 170~171 行把 <code>右机械手有产品1/2记忆</code> 清成 <code>FALSE</code>，并在 278 行置位 <code>右机器人输出BYTE变量[15]</code>（即机械手的 <code>SimDI16</code>）叫机械手清记忆。<b>但是 <code>init2.erp</code> 只在 <code>REAL_YouLiao == 5</code> 分支里检查了 <code>SimDI16</code>，<code>REAL_YouLiao == 3</code> 分支漏了。</b></p>
+
+  <div class="kv">
+    <div>
+      <b>现在：吸产品时按记忆清除再回原，机械手仍报有料 3</b>
+      <svg viewBox="0 0 360 350" style="display:block;width:100%;max-width:440px;margin:6px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="现在：有料3回原不响应记忆清除">
+        <line x1="92" y1="40" x2="92" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <line x1="268" y1="40" x2="268" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <rect x="16" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="92" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">右机械手（下板）</text>
+        <rect x="192" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="268" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">PLC（报警清除/SM6）</text>
+        <rect x="16" y="48" width="152" height="48" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="92" y="68" text-anchor="middle" font-size="12.5" fill="var(--ink)">吸产品去扫码路上急停</text>
+        <text x="92" y="86" text-anchor="middle" font-size="12.5" fill="var(--ink)">有料 = 3，人工拿走产品</text>
+        <rect x="192" y="48" width="152" height="58" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="268" y="67" text-anchor="middle" font-size="12.5" fill="var(--ink)">人按记忆清除 → 整机回原</text>
+        <text x="268" y="84" text-anchor="middle" font-size="12" fill="var(--ink)">清产品记忆，置 SimDI16=1</text>
+        <text x="268" y="100" text-anchor="middle" font-size="11.5" fill="var(--sub)">（报警清除 170/278 行）</text>
+        <line x1="268" y1="136" x2="101" y2="136" stroke="var(--wire)" stroke-width="2"/><polygon points="92,136 101,131 101,141" fill="var(--wire)"/>
+        <text x="180" y="128" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--ink)">SimDI16 = 1（记忆清除）</text>
+        <rect x="16" y="150" width="152" height="58" rx="6" fill="var(--card)" stroke="var(--del)" stroke-width="1.8"/>
+        <text x="92" y="170" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">init2 0015~0113（有料3）</text>
+        <text x="92" y="187" text-anchor="middle" font-size="12" fill="var(--del)">完全没读 SimDI16</text>
+        <text x="92" y="203" text-anchor="middle" font-size="12" fill="var(--del)">停在 qlhtggd_1，有料仍是 3</text>
+        <rect x="192" y="158" width="152" height="44" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="268" y="177" text-anchor="middle" font-size="12" fill="var(--ink)">机器人程序 310 行：</text>
+        <text x="268" y="194" text-anchor="middle" font-size="12" fill="var(--ink)">回原完清掉 SimDI16</text>
+        <line x1="92" y1="238" x2="259" y2="238" stroke="var(--del)" stroke-width="2"/><polygon points="268,238 259,233 259,243" fill="var(--del)"/>
+        <text x="180" y="230" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">HouTai 持续报有料 = 3（空吸盘却报有产品）</text>
+        <rect x="16" y="252" width="152" height="44" rx="6" fill="var(--card)" stroke="var(--del)" stroke-width="1.6"/>
+        <text x="92" y="271" text-anchor="middle" font-size="12" fill="var(--del)">main 0169~0180</text>
+        <text x="92" y="288" text-anchor="middle" font-size="12" fill="var(--del)">等发 24~27 或 22/23</text>
+        <rect x="192" y="252" width="152" height="44" rx="6" fill="var(--card)" stroke="var(--del)" stroke-width="1.6"/>
+        <text x="268" y="271" text-anchor="middle" font-size="12" fill="var(--del)">SM6 第30步（170/179行）</text>
+        <text x="268" y="288" text-anchor="middle" font-size="12" fill="var(--del)">死等 有料 = 1（空手）</text>
+        <text x="180" y="330" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--del)">两边互等卡死（且回原停在 qlhtggd_1 未回 Home）</text>
+      </svg>
+    </div>
+    <div>
+      <b>改好以后：有料 3 退到 qlhtggd_1 后响应 SimDI16 回 Home 清 1</b>
+      <svg viewBox="0 0 360 350" style="display:block;width:100%;max-width:440px;margin:6px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="改好以后：有料3响应记忆清除">
+        <line x1="92" y1="40" x2="92" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <line x1="268" y1="40" x2="268" y2="314" stroke="var(--line)" stroke-width="2"/>
+        <rect x="16" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="92" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">右机械手（下板）</text>
+        <rect x="192" y="8" width="152" height="30" rx="6" fill="var(--code)"/><text x="268" y="28" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--ink)">PLC（报警清除/SM6）</text>
+        <rect x="16" y="48" width="152" height="48" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1.6"/>
+        <text x="92" y="68" text-anchor="middle" font-size="12.5" fill="var(--ink)">人工取走吸盘上产品</text>
+        <text x="92" y="86" text-anchor="middle" font-size="12.5" fill="var(--ink)">按记忆清除 → 整机回原</text>
+        <line x1="268" y1="126" x2="101" y2="126" stroke="var(--wire)" stroke-width="2"/><polygon points="92,126 101,121 101,131" fill="var(--wire)"/>
+        <text x="180" y="118" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--ink)">SimDI16 = 1</text>
+        <rect x="16" y="140" width="152" height="72" rx="6" fill="var(--card)" stroke="var(--new)" stroke-width="1.8"/>
+        <text x="92" y="160" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--new)">init2 0113 后（新）</text>
+        <text x="92" y="177" text-anchor="middle" font-size="12" fill="var(--new)">退回 qlhtggd_1 后查 SimDI16=1</text>
+        <text x="92" y="194" text-anchor="middle" font-size="12" fill="var(--new)">关真空 → 回 Home → 有料改 1</text>
+        <line x1="92" y1="242" x2="259" y2="242" stroke="var(--new)" stroke-width="2"/><polygon points="268,242 259,237 259,247" fill="var(--new)"/>
+        <text x="180" y="234" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--new)">HouTai 报有料 = 1（空手）</text>
+        <rect x="192" y="256" width="152" height="44" rx="6" fill="var(--card)" stroke="var(--new)" stroke-width="1.6"/>
+        <text x="268" y="275" text-anchor="middle" font-size="12" fill="var(--new)">SM6 第30步（170/179行）</text>
+        <text x="268" y="292" text-anchor="middle" font-size="12" fill="var(--new)">看到有料=1，正常派新活 21</text>
+        <text x="180" y="330" text-anchor="middle" font-size="13.5" font-weight="bold" fill="var(--new)">记忆同步，按启动无缝重新取产品</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="df"><span class="h">文件：init2.erp 示教器 0112~0115（文件 113~116 行）</span>
+         t_p.INT_CPB.value = 28
+         MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+         t_p.INT_CPB.value = 0
+     ENDIF
+<span class="a">+    IF t_p.SimDI16.value == 1 and t_p.REAL_YouLiao.value == 3 THEN</span>
+<span class="a">+        SetDO8421{beginPort=14,endPort=21,setV=0}</span>
+<span class="a">+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}</span>
+<span class="a">+        t_p.REAL_YouLiao.value = 1</span>
+<span class="a">+        t_p.INT_CPB.value = 0</span>
+<span class="a">+    ENDIF</span>
+ ELSIF t_p.REAL_YouLiao.value == 2 THEN</div>
+  <p class="hint">注：<code>INT_CPB == 26</code> 在 0104 行已经把 <code>REAL_YouLiao</code> 改成 <code>1</code> 并回到 <code>Home</code>，上面加的 <code>and t_p.REAL_YouLiao.value == 3</code> 确保不会多走一次动作。若没按“记忆清除”，<code>SimDI16 == 0</code>，行为和原来一模一样（继续停在 <code>qlhtggd_1</code> 准备续放）。</p>
+</section>
+
+<!-- ==================== 第 5 页：问题 4 ==================== -->
+<section class="page" id="p5" data-t="4. 误入 XuZuo 漏洞">
+  <h2>5 <code>REAL_YouLiao == 2</code> 分支漏清有料，导致误入 <code>XuZuo</code> 从原点直飞（中高危）</h2>
+  <p>本版已改为“回原一律不带板、板放回翻转台并记有料 5”，但 <code>main.erp</code> 开头 0009~0011 仍留着旧版的 <code>IF REAL_YouLiao == 2 THEN CALL XuZuo</code>。与此同时，<code>init2.erp</code> 在 <code>REAL_YouLiao == 2</code> 分支里有几条“实际已经空手退回 <code>Home</code>”的子分支<b>忘了把 <code>REAL_YouLiao</code> 改回 <code>1</code></b>。</p>
+
+  <div class="card">
+    <h3>误触发路径图（【核过】）</h3>
+    <svg viewBox="0 0 740 165" style="display:block;width:100%;max-width:860px;margin:8px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="漏清有料导致误入XuZuo直飞qhgd_5">
+      <rect x="8" y="20" width="166" height="58" rx="8" fill="var(--card)" stroke="var(--chg)" stroke-width="1.8"/>
+      <text x="91" y="42" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--chg)">进入 init2 时有料 = 2</text>
+      <text x="91" y="60" text-anchor="middle" font-size="11.5" fill="var(--ink)">INT_Ban = 4 或 33~39 或 0</text>
+      <line x1="174" y1="49" x2="198" y2="49" stroke="var(--wire)" stroke-width="2"/><polygon points="206,49 197,44 197,54" fill="var(--wire)"/>
+      <rect x="206" y="20" width="166" height="58" rx="8" fill="var(--card)" stroke="var(--del)" stroke-width="1.8"/>
+      <text x="289" y="42" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">空手退回 Home</text>
+      <text x="289" y="60" text-anchor="middle" font-size="11.5" fill="var(--del)">漏写 REAL_YouLiao = 1</text>
+      <line x1="372" y1="49" x2="396" y2="49" stroke="var(--wire)" stroke-width="2"/><polygon points="404,49 395,44 395,54" fill="var(--wire)"/>
+      <rect x="404" y="20" width="154" height="58" rx="8" fill="var(--card)" stroke="var(--del)" stroke-width="1.8"/>
+      <text x="481" y="42" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">main 0009~0011</text>
+      <text x="481" y="60" text-anchor="middle" font-size="11.5" fill="var(--del)">看到 2 → CALL XuZuo</text>
+      <line x1="558" y1="49" x2="582" y2="49" stroke="var(--del)" stroke-width="2"/><polygon points="590,49 581,44 581,54" fill="var(--del)"/>
+      <rect x="590" y="14" width="142" height="70" rx="8" fill="var(--delbg)" stroke="var(--del)" stroke-width="1.8"/>
+      <text x="661" y="36" text-anchor="middle" font-size="12.5" font-weight="bold" fill="var(--del)">XuZuo 0008/0013</text>
+      <text x="661" y="54" text-anchor="middle" font-size="11.5" fill="var(--del)">从 Home 直接 MovJ</text>
+      <text x="661" y="71" text-anchor="middle" font-size="11.5" fill="var(--del)">飞向 qhgd_5（跳过渡）</text>
+      <rect x="8" y="102" width="724" height="46" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.2"/>
+      <text x="20" y="122" font-size="12" fill="var(--ink)">核过出处：init2 0252~0272（INT_Ban==4）、0296~0324（INT_Ban==33~39）均退回 Home 后只清 INT_Ban=0，未清 REAL_YouLiao；</text>
+      <text x="20" y="140" font-size="12" fill="var(--ink)">若刚夹住前（Ban=4）因异常变成有料2，或放OK退回（Ban=33~39）前有料被误留2，退出 init2 立即进 XuZuo 在 Home 等 2/3。</text>
+    </svg>
+  </div>
+
+  <div class="df"><span class="h">改法 1：init2.erp 补清 REAL_YouLiao（示教器 0271、0295、0305、0313、0319、0323）</span>
+     IF t_p.INT_Ban.value == 4 THEN
+         ...
+         MovJ{P=t_p.Home,B="RELATIVE"}
+         t_p.INT_Ban.value = 0
+<span class="a">+        t_p.REAL_YouLiao.value = 1</span>
+     ENDIF
+     ...
+     ELSIF t_p.INT_Ban.value == 33 or t_p.INT_Ban.value == 36 THEN
+         ...
+         MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+         t_p.INT_Ban.value = 0
+<span class="a">+        t_p.REAL_YouLiao.value = 1</span>
+     （34/37、35/38、39 分支同上，回 Home 后均补 t_p.REAL_YouLiao.value = 1）</div>
+
+  <div class="df"><span class="h">改法 2：main.erp 示教器 0009~0011 封堵废弃的 XuZuo 入口</span>
+<span class="d">-IF t_p.REAL_YouLiao.value == 2 THEN</span>
+<span class="d">-    CALL XuZuo</span>
+<span class="d">-ENDIF</span>
+<span class="a">+IF t_p.REAL_YouLiao.value == 2 THEN</span>
+<span class="a">+    SetRtToErr{msg="异常：回原结束有料仍为2，禁止直进XuZuo",eid=90001}</span>
+<span class="a">+ENDIF</span></div>
+  <p class="hint">为什么这么改：2026-12-16 回原不带板版所有“有料=2”分支，回原结束时要么把板放到翻转台改成 <code>5</code>，要么在放 OK 后变成 <code>1</code>，正常情况下<b>绝不可能带着 <code>REAL_YouLiao == 2</code> 走出 <code>init2</code></b>。保留 <code>CALL XuZuo</code> 反而留下了未经过 <code>qhgd_1~4</code> 直接 <code>MovJ</code> 飞向 <code>qhgd_5</code> 的撞机口子。</p>
+</section>
+
+<!-- ==================== 第 6 页：问题 5 ==================== -->
+<section class="page" id="p6" data-t="5. 报警口错位">
+  <h2>6 夹爪/激光报警输出口与 PLC 全错位，且 26 口无人监听（中危）</h2>
+  <p>机械手虚拟输出口 <code>SimDO</code> 口号与 PLC <code>右机器人当前状态反馈[n]</code> 的换算关系是 <b><code>n = 口号 − 17</code></b>（见 <code>7_机器和信号.md</code>）。本版新增的 4 个报警口变量，和 PLC <code>报警清除.mnm</code> 里写好的监听口号及文字完全对不上。</p>
+
+  <div class="card">
+    <h3>机械手输出口 vs PLC 监听口对照图（【核过】）</h3>
+    <svg viewBox="0 0 740 232" style="display:block;width:100%;max-width:860px;margin:8px auto" font-family="Microsoft YaHei,PingFang SC,sans-serif" role="img" aria-label="机械手报警输出口与PLC反馈数组错位对照图">
+      <rect x="16" y="8" width="290" height="30" rx="6" fill="var(--code)"/><text x="161" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--ink)">机械手 prjglobal.erd（104~107行）</text>
+      <rect x="434" y="8" width="290" height="30" rx="6" fill="var(--code)"/><text x="579" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--ink)">PLC 报警清除.mnm（430/437/444行）</text>
+
+      <rect x="16" y="48" width="290" height="34" rx="6" fill="var(--card)" stroke="var(--chg)" stroke-width="1.5"/>
+      <text x="26" y="69" font-size="12" fill="var(--ink)">port=23 SimDO23_JiGuang（感应器17 激光）</text>
+      <line x1="306" y1="65" x2="424" y2="65" stroke="var(--chg)" stroke-width="2"/><polygon points="434,65 424,60 424,70" fill="var(--chg)"/>
+      <text x="370" y="58" text-anchor="middle" font-size="11.5" font-weight="bold" fill="var(--chg)">23-17=[6]</text>
+      <rect x="434" y="48" width="290" height="34" rx="6" fill="var(--card)" stroke="var(--chg)" stroke-width="1.5"/>
+      <text x="444" y="69" font-size="12" fill="var(--ink)">反馈[6] → 程序报警[90] 气缸夹爪报警</text>
+
+      <rect x="16" y="92" width="290" height="34" rx="6" fill="var(--card)" stroke="var(--chg)" stroke-width="1.5"/>
+      <text x="26" y="113" font-size="12" fill="var(--ink)">port=24 SimDO24_JiGuang（感应器18 激光）</text>
+      <line x1="306" y1="109" x2="424" y2="109" stroke="var(--chg)" stroke-width="2"/><polygon points="434,109 424,104 424,114" fill="var(--chg)"/>
+      <text x="370" y="102" text-anchor="middle" font-size="11.5" font-weight="bold" fill="var(--chg)">24-17=[7]</text>
+      <rect x="434" y="92" width="290" height="34" rx="6" fill="var(--card)" stroke="var(--chg)" stroke-width="1.5"/>
+      <text x="444" y="113" font-size="12" fill="var(--ink)">反馈[7] → 程序报警[91] 夹爪感应器1报警</text>
+
+      <rect x="16" y="136" width="290" height="34" rx="6" fill="var(--card)" stroke="var(--chg)" stroke-width="1.5"/>
+      <text x="26" y="157" font-size="12" fill="var(--ink)">port=25 SimDO25_JiaJu（感应器11 松爪）</text>
+      <line x1="306" y1="153" x2="424" y2="153" stroke="var(--chg)" stroke-width="2"/><polygon points="434,153 424,148 424,158" fill="var(--chg)"/>
+      <text x="370" y="146" text-anchor="middle" font-size="11.5" font-weight="bold" fill="var(--chg)">25-17=[8]</text>
+      <rect x="434" y="136" width="290" height="34" rx="6" fill="var(--card)" stroke="var(--chg)" stroke-width="1.5"/>
+      <text x="444" y="157" font-size="12" fill="var(--ink)">反馈[8] → 程序报警[92] 夹爪感应器2报警</text>
+
+      <rect x="16" y="180" width="290" height="34" rx="6" fill="var(--delbg)" stroke="var(--del)" stroke-width="1.8"/>
+      <text x="26" y="201" font-size="12" font-weight="bold" fill="var(--del)">port=26 SimDO26_JiaJu（感应器12 夹紧）</text>
+      <line x1="306" y1="197" x2="424" y2="197" stroke="var(--del)" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="370" y="190" text-anchor="middle" font-size="11.5" font-weight="bold" fill="var(--del)">26-17=[9]</text>
+      <rect x="434" y="180" width="290" height="34" rx="6" fill="var(--delbg)" stroke="var(--del)" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <text x="444" y="201" font-size="12" font-weight="bold" fill="var(--del)">全 PLC 无任何程序读取反馈[9]（悬空）</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h3>为什么会这样，怎么对齐</h3>
+    <p>原本旧代码（<code>prjglobal.erd</code> 85~87 行）的定义是：<code>port=23</code> = <code>SimDO_jzhqgbj</code>（夹爪气缸报警）、<code>port=24</code> = <code>SimDO_jqrjzgy1</code>（激光感应1）、<code>port=25</code> = <code>SimDO_jqrjzgy2</code>（激光感应2），正好对应 PLC 的 <code>[6]/[7]/[8]</code>。新增 <code>SimDO23~26_*</code> 时把号顺移了，结果不仅文字错位，还把 <b>12 号夹紧感应器报警（<code>port=26</code>）甩到了 PLC 没接的 <code>[9]</code></b>。</p>
+    <div class="df"><span class="h">只改机械手 prjglobal.erd 104~107 行即可零成本对齐（不动 PLC）</span>
+<span class="d">-SimDO25_JiaJu={_type="SimDO",port=25,value=0,note=""}</span>
+<span class="d">-SimDO26_JiaJu={_type="SimDO",port=26,value=0,note=""}</span>
+<span class="d">-SimDO23_JiGuang={_type="SimDO",port=23,value=0,note=""}</span>
+<span class="d">-SimDO24_JiGuang={_type="SimDO",port=24,value=0,note=""}</span>
+<span class="a">+SimDO25_JiaJu={_type="SimDO",port=23,value=0,note="对应PLC[6]气缸夹爪报警(11松爪)"}</span>
+<span class="a">+SimDO26_JiaJu={_type="SimDO",port=23,value=0,note="对应PLC[6]气缸夹爪报警(12夹紧)"}</span>
+<span class="a">+SimDO23_JiGuang={_type="SimDO",port=24,value=0,note="对应PLC[7]感应器1(17激光)"}</span>
+<span class="a">+SimDO24_JiGuang={_type="SimDO",port=25,value=0,note="对应PLC[8]感应器2(18激光)"}</span></div>
+    <p class="hint">补充：机械手侧所有报警都有 <code>SetRtToErr</code>（示教器弹窗写清几号感应器并停机）+ PLC 通用 <code>右机器人输入BYTE变量[4]</code>（<code>程序报警[42]</code>），不会导致无感停机；对齐后触摸屏的具体报警条也能准确对应。</p>
+  </div>
+</section>
+
+<!-- ==================== 第 7 页：问题 6 与 7 ==================== -->
+<section class="page" id="p7" data-t="6. 轨迹/超时与 .var">
+  <h2>7 运动类型残留、150 秒超时门槛与 <code>.var</code> 索引缺失</h2>
+
+  <div class="card">
+    <h3>一、放 OK 上方 <code>MovJOffsetC</code> vs <code>MovLOffsetC</code> 残留差异（问题 #6）</h3>
+    <p>12-16 现场曾把几处垂直下放改为直线 <code>MovLOffsetC</code>，目前主流程与回原倒退处存在如下不统一（【核过】）：</p>
+    <div class="tw">
+      <table>
+        <tr><th>文件与示教器行号</th><th>当前指令</th><th>所在场景</th><th>建议</th></tr>
+        <tr><td><code>XuZuo.erp</code> 0017</td><td><span class="tag t-ok">MovLOffsetC</span>（TPZ=100）</td><td>（旧续放入口，本次已建议禁用）</td><td>—</td></tr>
+        <tr><td><code>init2.erp</code> 0203 / 0207</td><td><span class="tag t-ok">MovLOffsetC</span>（TPZ=100）</td><td>回原从放 OK 位垂直抬起 100mm（<code>Dao28/Dao31</code>）</td><td>已为直线</td></tr>
+        <tr><td><code>ZhongZhuan.erp</code> 0252</td><td><span class="tag t-warn">MovJOffsetC</span>（TPZ=100）</td><td>正常流程到达 <code>FangOK</code> 上方 100mm</td><td>低速核验是否需要同步改为 <code>MovLOffsetC</code></td></tr>
+        <tr><td><code>init2.erp</code> 0477</td><td><span class="tag t-warn">MovJOffsetC</span>（TPZ=100）</td><td>空手在 <code>Ban=28</code> 时从 <code>FangOK</code> 垂直抬起 100mm</td><td>同上，建议与 0203/0207 统一为 <code>MovLOffsetC</code></td></tr>
+      </table>
+    </div>
+    <h3>二、150 秒回原超时门槛提醒（【核过】+ 耗时【拿不准】）</h3>
+    <ul>
+      <li><code>init2.erp</code> 第 2 行写死了 <code>SetOverRide{V=5}</code>（5% 全局速度），会覆盖 PLC <code>机器人程序.mnm</code> 215~224 行下发的回原速度。</li>
+      <li>虽然 <code>init2.erp</code> 示教器 0211（<code>MovL{qhgd_5, V=t_s.V500}</code>）已调快，但从最远端 <code>FangOK</code>（<code>Dao28/Dao31</code>）倒着退回翻转台放板，再从 <code>QUfmh</code> → <code>Quhoufanzhuan3h</code> → <code>取板前方</code> → <code>Home</code>，在全局 5% 速度下总计需多少秒<b>纸面算不出来</b>。若超过 <code>整机初始化.mnm</code> 273 行 <code>ton4 T#150s</code>（150 秒），PLC 会报 <code>右机器人回原超时报警</code>。上机必须掐表。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>三、<code>zhongwei_2_GAI.var</code> 工程索引缺失 27 个变量（问题 #7，【核过】）</h3>
+    <p>对发版包内 <code>zhongwei_2_GAI.var</code>（102 行）与 <code>prjglobal.erd</code>（124 个变量）交叉扫描，发现主 <code>.var</code> 索引中缺失了以下 <b>27 个新增变量</b>，且程序调用列表只有 <code>@init</code> 而不含 <code>@init2</code> / <code>@XuZuo</code>，同时 <code>VarE/init2.var</code> 内仅存旧行号（第 17 行）：</p>
+    <div class="cols3">
+      <div><b>状态与步序（5 个）</b><br><code>INT_CPB</code>、<code>INT_Ban</code>、<code>BOOL_OK_1_2</code>、<code>REAL_Z</code>、<code>FZFLTZ</code></div>
+      <div><b>新增报警口（4 个）</b><br><code>SimDO25_JiaJu</code>、<code>SimDO26_JiaJu</code>、<code>SimDO23_JiGuang</code>、<code>SimDO24_JiGuang</code></div>
+      <div><b>扫码倾斜点与计数（18 个）</b><br><code>INT_SaoMaJiShu</code>、<code>FangCpGuoDu3</code> 及 <code>smngdz1_2~5</code>、<code>smngdz2_2~5</code>、<code>smngdz3_2~5</code>、<code>smngdz4_2~5</code></div>
+    </div>
+    <p class="hint">【拿不准，需导入时核对】：<code>说明_先看这个.md</code> 要求导入“锁螺丝机下板机（右机）”整层文件夹。由于这批程序是直接修改文本生成的，<code>.var</code> 索引未同步更新；虽然示教器在重新加载工程时通常会按 <code>.erd/.erp</code> 重新编译引用，但仍需在导入并执行“重新加载 <code>zhongwei_2_GAI</code>”时紧盯示教器提示，确认无变量/标签报错。</p>
+  </div>
+</section>
+
+<!-- ==================== 第 8 页：上机低速验证清单 ==================== -->
+<section class="page" id="p8" data-t="7. 上机验证清单">
+  <h2>8 导入与现场低速（5%~10%）验证清单</h2>
+  <p>合并原发版说明与本次排查新增项，共 <b>9 步</b>。按顺序逐项打勾（未上机，全部试完才算验证通过）：</p>
+
+  <div class="ckbar">
+    <span id="ckTxt">已完成 0 / 9 项</span>
+    <div class="barwrap"><div class="barfill" id="ckFill"></div></div>
+    <button type="button" id="ckReset">清空勾选</button>
+  </div>
+
+  <ul class="cklist" id="ckList">
+    <li><input type="checkbox" data-k="s1"><div class="ct"><b>1. 备份原程序 &amp; 核查 PLC 9 项修改到位</b><span>先完整备份当前机台工程。对照 2 份网页 + 本报告第 3 页补齐的 <b>第 8 条（<code>报警清除</code> 416行改 <code>[3]</code>）与第 9 条（<code>整机初始化</code> 110步补安全位信号）</b>，全部写入 PLC 后再继续。</span></div></li>
+    <li><input type="checkbox" data-k="s2"><div class="ct"><b>2. 导入机械手工程，核验 <code>.var</code> 加载与起始变量</b><span>导入 <code>锁螺丝机下板机（右机）</code> 整层文件夹，重新加载 <code>zhongwei_2_GAI</code>（确认无缺变量报错）；空手停在 <code>Home</code>，将 <code>REAL_YouLiao</code> 设为 <code>1</code>。</span></div></li>
+    <li><input type="checkbox" data-k="s3"><div class="ct"><b>3. IO 检测页手动核对 4 个感应器 &amp; 报警对应</b><span>手动夹紧看 12、17、18 号口亮，手动松开看 11 号口亮。如已对齐第 6 页报警口，顺便确认触摸屏报警文本对得上。</span></div></li>
+    <li><input type="checkbox" data-k="s4"><div class="ct"><b>4. 手动看一眼：托举伸出时 Z+80 提板会不会干涉</b><span>在 <code>Qu_ZhongZHuan</code> 夹板位且出料托举伸出状态下，低速点动向上抬升 80mm（<code>DCPOS_QuZz_3</code>），肉眼确认夹爪和板不挂碰托举定位销/挡边（对应第 2 页问题 #1）。</span></div></li>
+    <li><input type="checkbox" data-k="s5"><div class="ct"><b>5. 示教 5%~10% 低速单走两条新路线</b><span>① 空手：<code>取板前方 ⇄ Quhoufanzhuan3h</code> 来回各一遍；② 夹板倒退：<code>放板位上方 → qhgd_5 → qhgd_4 → qhgd_3 → qhgd_7 → qhgd_6 → qhgd_1 → 翻转台</code>，确认不碰护栏与中转台。</span></div></li>
+    <li><input type="checkbox" data-k="s6"><div class="ct"><b>6. 分段急停 + 回原掐表（重点测最远端 &lt;150s）</b><span>在取板去翻转台、翻转台松爪后、重夹后、快到放板位（最远端）各拍 1 次急停→整机回原→再启动。记录最远端整机回原秒数，<b>必须明显小于 150 秒</b>；核查倒放回翻转台的板位正不正。</span></div></li>
+    <li><input type="checkbox" data-k="s7"><div class="ct"><b>7. 同一停点：回原走到一半再拍一次急停</b><span>尤其测试倒回翻转台半路（<code>Ban 51~58</code>）与空手回退半路（<code>Ban 45~50</code>）二次急停，确认再回原能接着退回 <code>Home</code>。</span></div></li>
+    <li><input type="checkbox" data-k="s8"><div class="ct"><b>8. 回原完成不按启动等 10 秒 + 挡感应器报警复测</b><span>确认不自启；故意挡一个感应器触发 3 秒超时报警，复位、启动后能重新检查并续走；再跑 1 号 OK 位放板，确认放完回 <code>Home</code> 后不再空手下去。</span></div></li>
+    <li><input type="checkbox" data-k="s9"><div class="ct"><b>9. 补测：托举有板急停 &amp; 有料 3 记忆清除（确认第 3/4 页改法）</b><span>① 出料托举上有板时急停→回原→启动，确认不再卡第 90 步；② 吸产品时人工拿走产品→按记忆清除→回原，确认有料清成 <code>1</code>（未加第 4 页补丁前切勿在有料 3 时只依赖记忆清除）。</span></div></li>
+  </ul>
+
+  <div class="card">
+    <h3>现场实测记录表（建议打印或截图留存）</h3>
+    <div class="tw">
+      <table>
+        <tr><th>测试停点（程序 / 行号）</th><th>PLC 停在哪一步</th><th>回原前有料 / 步骤</th><th>回原路线对不对</th><th>回原耗时(秒)</th><th>再启动接上没有</th><th>异常备注</th></tr>
+        <tr><td>取板夹紧后（等 15 前）</td><td>SM3 第 ___ 步</td><td>2 / 5</td><td>□ 正常 &nbsp; □ 挂碰</td><td>___ s</td><td>□ 是 &nbsp; □ 否</td><td></td></tr>
+        <tr><td>去翻转台半路</td><td>SM4 第 ___ 步</td><td>2 / ___</td><td>□ 正常 &nbsp; □ 异常</td><td>___ s</td><td>□ 是 &nbsp; □ 否</td><td></td></tr>
+        <tr><td>翻转台松爪后</td><td>SM4 第 ___ 步</td><td>5 / ___</td><td>□ 正常 &nbsp; □ 异常</td><td>___ s</td><td>□ 是 &nbsp; □ 否</td><td></td></tr>
+        <tr><td>快到放板位（最远端）</td><td>SM4 第 ___ 步</td><td>2 / ___</td><td>□ 正常 &nbsp; □ 放歪</td><td>___ s (&lt;150s)</td><td>□ 是 &nbsp; □ 否</td><td></td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+(function(){
+  var W=136,X0=28,XMAX=720,OCH=18;
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function colorOf(st){return st==='new'?'var(--new)':st==='chg'?'var(--chg)':st==='del'?'var(--del)':'var(--wire)';}
+  function cw(c){return c.charCodeAt(0)<256?0.55:1;}
+  function wrap(s,n){var out=[],cur='',w=0;String(s).split(/(?=\[)|(?<= → )/).forEach(function(p){
+      var pw=0;for(var i=0;i<p.length;i++)pw+=cw(p[i]);
+      if(cur&&w+pw>n&&pw<=n){out.push(cur);cur='';w=0;}
+      for(var j=0;j<p.length;j++){if(w+cw(p[j])>n){out.push(cur);cur='';w=0;}cur+=p[j];w+=cw(p[j]);}});
+    out.push(cur);return out;}
+  function width(s){var w=0;for(var i=0;i<s.length;i++)w+=cw(s[i]);return w;}
+  function sum(items){var n=0;items.forEach(function(it){n+=it.or?Math.max.apply(null,it.or.map(len)):W;});return n;}
+  function chunks(b){if(sum(b)<=4*W)return [b];var out=[[]];b.forEach(function(it){var c=out[out.length-1];if(c.length&&sum(c)+sum([it])>4*W)out.push(c=[]);c.push(it);});return out;}
+  function len(b){var c=chunks(b);return c.length===1?sum(b):Math.max.apply(null,c.map(function(x,i){return (i?42:0)+sum(x)+38;}));}
+  function rows1(items){var r=1;items.forEach(function(it){if(it.or){var s=0;it.or.forEach(function(b){s+=rows(b);});r=Math.max(r,s);}});return r;}
+  function rows(b){var n=0;chunks(b).forEach(function(c){n+=rows1(c);});return n;}
+  function lab(it){return it.t==='TON'&&width(it.b)>8?it.a+' 定时：'+it.b:it.a;}
+  function labelMax(node){var m=1;(function ser(items){items.forEach(function(it){if(it.or)it.or.forEach(ser);else m=Math.max(m,wrap(lab(it),12).length);});})(node.i);
+    node.k.forEach(function(k){if(!k.o)m=Math.max(m,labelMax(k));});return m;}
+  function outMax(node){var m=1;node.k.forEach(function(k){m=Math.max(m,k.o?wrap(k.a,OCH).length:outMax(k));});return m;}
+  function line(o,x1,y1,x2,y2,c,d){o.push('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(c||'var(--wire)')+'" stroke-width="1.6"'+(d?' stroke-dasharray="4 3"':'')+'/>');}
+  function text(o,x,y,s,c,size,anchor,bold){o.push('<text x="'+x+'" y="'+y+'" text-anchor="'+(anchor||'middle')+'" font-size="'+size+'" fill="'+c+'"'+(bold?' font-weight="bold"':'')+'>'+esc(s)+'</text>');}
+  function el(o,it,f){o.push('<g class="el" data-t="'+esc(it.t||'OUT')+'" data-op="'+esc(it.op||'')+'" data-a="'+esc(it.o||it.a)+'" data-b="'+esc(it.o?it.a:(it.b||''))+'" data-s="'+(it.s||'')+'">');f();o.push('</g>');}
+  function contact(it,x,y,o){el(o,it,function(){
+    var c=colorOf(it.s),cx=x+W/2,box=it.t==='CMP'||it.t==='TON'||it.t==='EDGE'||it.t==='INV',d=it.s==='del',ds=d?' stroke-dasharray="4 3"':'';
+    line(o,x,y,box?x+8:cx-9,y,c,d);line(o,box?x+W-8:cx+9,y,x+W,y,c,d);
+    var L=wrap(lab(it),12);
+    if(box){
+      o.push('<rect x="'+(x+8)+'" y="'+(y-13)+'" width="'+(W-16)+'" height="26" rx="3" fill="var(--card)" stroke="'+c+'" stroke-width="1.6"'+ds+'/>');
+      var bt=it.t==='CMP'?it.op+' '+it.b:it.t==='TON'?(width(it.b)>8?'定时':'定时 '+it.b.replace('T#','')):it.b;
+      text(o,cx,y+4,bt,c,Math.min(11,Math.round(114/width(bt)*10)/10));
+      L.forEach(function(t,i){text(o,cx,y-18-(L.length-1-i)*13,t,c,11);});
+    }else{
+      o.push('<line x1="'+(cx-9)+'" y1="'+(y-11)+'" x2="'+(cx-9)+'" y2="'+(y+11)+'" stroke="'+c+'" stroke-width="2"/><line x1="'+(cx+9)+'" y1="'+(y-11)+'" x2="'+(cx+9)+'" y2="'+(y+11)+'" stroke="'+c+'" stroke-width="2"/>');
+      if(it.t==='NC')line(o,cx-10,y+11,cx+10,y-11,c);
+      if(it.t==='P'||it.t==='F')text(o,cx,y+5,it.t==='P'?'↑':'↓',c,14,'middle',true);
+      L.forEach(function(t,i){text(o,cx,y-16-(L.length-1-i)*13,t,c,11);});
+    }});}
+  function render(root){
+    var H=Math.max(58,30+13*labelMax(root),22+13*labelMax(root)+7*outMax(root)),PT=Math.max(38,H-19),o=[],outs=[],fold=0,far=0;
+    function series(items,x,y){items.forEach(function(it){
+      if(!it.or){contact(it,x,y,o);x+=W;return;}
+      var w=Math.max.apply(null,it.or.map(len)),yy=y,first=y,last=y;
+      it.or.forEach(function(b){first=last=yy;var c=chunks(b),e=x;
+        c.forEach(function(p,i){if(i)e=jump(e,last,x+14,yy);last=yy;e=series(p,e,yy);yy+=rows1(p)*H;});
+        if(e<x+w)line(o,e,last,x+w,last);});
+      line(o,x,y,x,first);line(o,x+w,y,x+w,last);x+=w;});return x;}
+    function jump(x,y,x2,y2){fold++;line(o,x,y,x+10,y);mark(x+19,y,fold,'var(--sub)');far=Math.max(far,x+28);
+      mark(x2+9,y2,fold,'var(--sub)');line(o,x2+18,y2,x2+28,y2);return x2+28;}
+    function mark(x,y,n,c){o.push('<circle cx="'+x+'" cy="'+y+'" r="9" fill="var(--card)" stroke="'+c+'" stroke-width="1.4"/>');text(o,x,y+4,n,c,11,'middle',true);}
+    function node(n,x,y){
+      var bx=x,y0=y,r=1,lim=Math.max(XMAX,bx+2*W+45);
+      function turn(){var y1=y;y+=r*H;r=1;x=jump(x,y1,bx+(bx===X0?0:14),y);}
+      n.i.forEach(function(it){var w=sum([it]);if(x+w>lim&&x>bx+45)turn();x=series([it],x,y);far=Math.max(far,x);r=Math.max(r,rows1([it]));});
+      if(n.k.some(function(k){return !k.o;})&&x>bx+45&&x>XMAX-2*W)turn();
+      if(n.k.length>1&&n.i.length&&n.i[n.i.length-1].or){line(o,x,y,x+18,y);x+=18;}
+      if(n.k.length===1&&n.k[0].o){outs.push({k:n.k[0],x:x,y:y});return (y-y0)/H+r;}
+      var ky=y,last=y;
+      n.k.forEach(function(k){last=ky;if(k.o){outs.push({k:k,x:x,y:ky});ky+=H;}else ky+=node(k,x,ky)*H;});
+      if(last>y)line(o,x,y,x,last);
+      return Math.max(ky-y0,(y-y0)+r*H)/H;}
+    var yt=PT+8,total=node(root,X0,yt);
+    line(o,X0-8,yt,X0,yt);
+    var ox=Math.max.apply(null,outs.map(function(a){return a.x;}))+22,ow=0;
+    outs.forEach(function(a){a.L=wrap(a.k.a,OCH);a.hw=a.k.o.length*(a.k.o.charCodeAt(0)<256?9.5:12)+8;a.w=20+a.hw+Math.max.apply(null,a.L.map(width))*12;ow=Math.max(ow,a.w);});
+    ox=Math.max(ox,far-ow);
+    outs.forEach(function(a){el(o,a.k,function(){
+      var c=colorOf(a.k.s),n=a.L.length,h=n*14+12;
+      line(o,a.x,a.y,ox,a.y,c,a.k.s==='del');
+      o.push('<rect x="'+ox+'" y="'+(a.y-h/2)+'" width="'+ow+'" height="'+h+'" rx="4" fill="var(--card)" stroke="'+c+'" stroke-width="1.6"'+(a.k.s==='del'?' stroke-dasharray="4 3"':'')+'/>');
+      text(o,ox+10,a.y+4,a.k.o,c,12,'start',true);
+      a.L.forEach(function(t,i){text(o,ox+10+a.hw,a.y+4-(n-1)*7+i*14,t,c,12,'start');});
+      line(o,ox+ow,a.y,ox+ow+18,a.y,c);});});
+    var rr=ox+ow+18,h=yt+(total-1)*H+36;
+    function rail(x){return '<line x1="'+x+'" y1="6" x2="'+x+'" y2="'+(h-6)+'" stroke="var(--wire)" stroke-width="3"/>';}
+    return '<svg xmlns="http://www.w3.org/2000/svg" style="display:block;margin-bottom:8px;width:100%;height:auto;max-width:'+(rr+10)+'px;min-width:'+Math.round((rr+10)*0.7)+'px" viewBox="0 0 '+(rr+10)+' '+h+'" font-family="Microsoft YaHei,PingFang SC,sans-serif">'+rail(X0-8)+rail(rr)+o.join('')+'</svg>';
+  }
+  var SETS={"漏发9-SM3第90步":[{"h":"相关梯级：SM3_出料托举工位_步序17 第 90 步（等安全位信号才发 1）","n":"急停把右面那个“载板移栽工位给托举工位安全位信号”清成 FALSE 了；所以整机回原结束（整机初始化第 110 步）必须看“出料托举工位有载板记忆”把它重新置位。","p":[{"c":"现在第 90 步这一条梯级","g":[{"i":[{"t":"NO","a":"CR2002"},{"t":"CMP","op":"=","a":"工位自动步[#17]","b":"#90"}],"k":[{"i":[],"k":[{"o":"OUT","a":"出料托举工位给产品上料阻挡1请求发动作码信号"}]},{"i":[{"t":"NO","a":"上层入料阻挡1给出料托举工位允许发动作码信号"},{"t":"NO","a":"载板移栽工位给托举工位安全位信号","s":"chg"},{"t":"TON","a":"TON1","b":"T#200ms"}],"k":[{"o":"MOV","a":"#100 → 工位自动步[#17]"}]}]}]}],"src":"原文出处：SM3_出料托举工位_步序17.mnm 第 124~133 行；整机初始化.mnm 第 636~656 行。"}]};
+  [].slice.call(document.querySelectorAll('.ladders[data-set]')).forEach(function(box){
+    box.innerHTML=(SETS[box.dataset.set]||[]).map(function(r){
+      return '<div class="rung"><div class="hd">'+esc(r.h)+'</div>'+(r.n?'<div class="nt">'+esc(r.n)+'</div>':'')+
+        r.p.map(function(p){return (p.c?'<div class="nt"><b>'+esc(p.c)+'</b></div>':'')+'<div class="sv">'+p.g.map(render).join('')+'</div>';}).join('')+
+        '<div class="nt hint">'+esc(r.src)+'</div></div>';}).join('');
+  });
+})();
+</script>
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll('.page')),nav=document.querySelector('nav.tabs'),showAll=false;
+  pages.forEach(function(p,i){
+    var a=document.createElement('a');a.href='#'+p.id;a.dataset.p=p.id;a.textContent=(i+1)+' '+p.dataset.t;nav.appendChild(a);
+    var d=document.createElement('div');d.className='pager';
+    if(i>0)d.innerHTML+='<a href="#'+pages[i-1].id+'">← 上一页：'+pages[i-1].dataset.t+'</a>';
+    if(i<pages.length-1)d.innerHTML+='<a class="nx" href="#'+pages[i+1].id+'">下一页：'+pages[i+1].dataset.t+' →</a>';
+    p.appendChild(d);
+  });
+  var links=[].slice.call(nav.querySelectorAll('a')),btnAll=document.getElementById('btnAll'),btnTheme=document.getElementById('btnTheme');
+  function show(id,keep){
+    if(showAll){pages.forEach(function(p){p.hidden=false;});return;}
+    if(!pages.some(function(p){return p.id===id;}))id=pages[0].id;
+    pages.forEach(function(p){p.hidden=p.id!==id;});
+    links.forEach(function(a){a.classList.toggle('on',a.dataset.p===id);});
+    if(!keep)window.scrollTo(0,0);
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#p"]');if(!a)return;
+    var id=a.getAttribute('href').slice(1);if(!pages.some(function(p){return p.id===id;}))return;
+    e.preventDefault();if(showAll){var el=document.getElementById(id);if(el)el.scrollIntoView();return;}
+    show(id);try{history.replaceState(null,'','#'+id);}catch(err){}
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1));});
+  btnAll.addEventListener('click',function(){
+    showAll=!showAll;btnAll.textContent=showAll?'切回分页':'展开全部';btnAll.classList.toggle('pri',showAll);
+    if(showAll){pages.forEach(function(p){p.hidden=false;});links.forEach(function(a){a.classList.remove('on');});}
+    else show(location.hash.slice(1)||'p1',true);
+  });
+  btnTheme.addEventListener('click',function(){
+    var r=document.documentElement,cur=r.getAttribute('data-theme');
+    if(!cur)cur=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+    var next=cur==='dark'?'light':'dark';r.setAttribute('data-theme',next);
+    try{localStorage.setItem('report_theme',next);}catch(err){}
+  });
+  try{var saved=localStorage.getItem('report_theme');if(saved)document.documentElement.setAttribute('data-theme',saved);}catch(err){}
+  show(location.hash.slice(1)||'p1',true);
+
+  var boxes=[].slice.call(document.querySelectorAll('#ckList input[type=checkbox]')),ckTxt=document.getElementById('ckTxt'),ckFill=document.getElementById('ckFill'),ckReset=document.getElementById('ckReset'),KEY='right_robot_chk_20261217';
+  function loadCk(){try{return JSON.parse(localStorage.getItem(KEY)||'{}');}catch(err){return {};}}
+  function saveCk(m){try{localStorage.setItem(KEY,JSON.stringify(m));}catch(err){}}
+  function refreshCk(){
+    var done=0,m={};
+    boxes.forEach(function(b){if(b.checked){done++;m[b.dataset.k]=1;}b.closest('li').classList.toggle('done',b.checked);});
+    ckTxt.textContent='已完成 '+done+' / '+boxes.length+' 项';ckFill.style.width=(boxes.length?Math.round(done*100/boxes.length):0)+'%';
+    saveCk(m);
+  }
+  var initM=loadCk();boxes.forEach(function(b){if(initM[b.dataset.k])b.checked=true;b.addEventListener('change',refreshCk);});
+  ckReset.addEventListener('click',function(){boxes.forEach(function(b){b.checked=false;});refreshCk();});
+  refreshCk();
+})();
+</script>
+</body>
+</html>

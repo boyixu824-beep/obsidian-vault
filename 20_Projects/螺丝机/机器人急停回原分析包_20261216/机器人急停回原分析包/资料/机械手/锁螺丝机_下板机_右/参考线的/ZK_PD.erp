@@ -1,0 +1,29 @@
+// InstParseVersion: V1.02
+Start:
+WaitCondition{JudgeCondi="t_p.DI_zk1.value == 1",T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_ZK_Retun}
+IF t_p.INT_ZK_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO28_ZK1,Val=1}
+ELSE
+    SetSimDO{SimIO=t_p.SimDO28_ZK1,Val=0}
+ENDIF
+WaitCondition{JudgeCondi="t_p.DI_zk2.value == 1",T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_ZK_Retun2}
+IF t_p.INT_ZK_Retun2.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO29_ZK2,Val=1}
+ELSE
+    SetSimDO{SimIO=t_p.SimDO29_ZK2,Val=0}
+ENDIF
+WaitCondition{JudgeCondi="t_p.DI_zk3.value == 1",T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_ZK_Retun3}
+IF t_p.INT_ZK_Retun3.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO30_ZK3,Val=1}
+ELSE
+    SetSimDO{SimIO=t_p.SimDO30_ZK3,Val=0}
+ENDIF
+WaitCondition{JudgeCondi="t_p.DI_zk4.value == 1",T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_ZK_Retun4}
+IF t_p.INT_ZK_Retun4.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO31_ZK4,Val=1}
+ELSE
+    SetSimDO{SimIO=t_p.SimDO31_ZK4,Val=0}
+ENDIF
+Wait{T=30}
+GOTO Start
+End;

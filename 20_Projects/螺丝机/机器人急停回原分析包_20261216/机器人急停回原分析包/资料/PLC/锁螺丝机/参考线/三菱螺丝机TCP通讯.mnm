@@ -1,0 +1,112 @@
+DEVICE:59
+;MODULE:三菱螺丝机TCP通讯
+;MODULE_TYPE:0
+AREA_ST
+;机械手通讯报警计时器[0](ModbusTCPClient_Connect1.Error,T#10s);
+;机械手通讯报警计时器[1](ModbusTCPClient_Command1.Error,T#10s);
+;机械手通讯报警计时器[1](ModbusTCPClient_Command2.Error,T#10s);
+;
+;IF 机械手通讯报警计时器[0].Q THEN
+;程序报警[12]:=TRUE;
+;END_IF;
+;
+;IF 机械手通讯报警计时器[1].Q THEN
+;程序报警[13]:=TRUE;
+;END_IF;
+;
+;IF NOT 左机器人输入BYTE变量[5] THEN
+;程序提醒[16]:=TRUE;
+;END_IF;
+;
+;IF NOT 右机器人输入BYTE变量[5] THEN
+;程序提醒[17]:=TRUE;
+;END_IF;
+;
+;
+;
+;
+;
+LD CR2002                ; 常时ON
+ANB 螺丝机通讯测试
+FBEXEC ModbusTCPClient_Connect ModbusTCPClient_Connect1 '<IP>' #502 套接字编号 ??? TCP错误代码[#1]
+LDB TON2.Q               ; 定时器输出
+FBEXEC TON TON1 T#200MS ???
+LD TON1.Q                ; 定时器输出
+FBEXEC TON TON2 T#200MS ???
+RUNG_COMMENT
+;三菱PLC发给基恩士PLC
+LD TON1.Q                ; 定时器输出
+FBEXEC ModbusTCPClient_Command ModbusTCPClient_Command1 ModbusTCPClient_Connect1.SocketNo +1 16#03 +4000 +20 +50 收数据缓存区 收功能块执行中 ??? TCP错误代码[#2];ソケット番号
+RUNG_COMMENT
+;基恩士PLC发给三菱PLC
+LDB TON1.Q               ; 定时器输出
+FBEXEC ModbusTCPClient_Command ModbusTCPClient_Command2 ModbusTCPClient_Connect1.SocketNo +1 16#10 +3000 +20 #50 发数据缓存区 发功能块执行中 ??? TCP错误代码[#3];ソケット番号
+RUNG_COMMENT
+;螺丝机报警
+LD= 收数据缓存区[#1] #1        ; 1报警 0不报警
+SET 程序报警[#15]            ; 螺丝机报警
+RUNG_COMMENT
+;螺丝机手自动切换
+LD 手自动切换
+ANB _AlwaysOn            ; 始终ON
+MOV #1 发数据缓存区[#0]        ; 1触发手自动切换
+LDB 手自动切换
+ANB _AlwaysOn            ; 始终ON
+MOV #0 发数据缓存区[#0]        ; 1触发手自动切换
+RUNG_COMMENT
+;螺丝机报警清除
+LD 报警清除
+MOV #1 发数据缓存区[#1]        ; 1触发报警清除
+LDB 报警清除
+MOV #0 发数据缓存区[#1]        ; 1触发报警清除
+RUNG_COMMENT
+;自动打螺丝
+LD 触发螺丝机全自动打螺丝
+AND<> 收数据缓存区[#1] #1      ; 1报警 0不报警
+AND= 收数据缓存区[#0] #2       ; 1手动状态 2自动状态
+MOV #1 发数据缓存区[#2]        ; "0不触发1触发全自动打螺丝信号"
+LDB 触发螺丝机全自动打螺丝
+MOV #0 发数据缓存区[#2]        ; "0不触发1触发全自动打螺丝信号"
+RUNG_COMMENT
+;触发螺丝机半自动启动
+;
+LD 触发螺丝机半自动启动
+MOV #1 发数据缓存区[#3]        ; 1触发半自动启动
+LDB 触发螺丝机半自动启动
+MOV #0 发数据缓存区[#3]        ; 1触发半自动启动
+RUNG_COMMENT
+;触发螺丝机半自动上升
+;
+LD 触发螺丝机半自动上升
+MOV #1 发数据缓存区[#4]        ; 1触发半自动上升
+LDB 触发螺丝机半自动上升
+MOV #0 发数据缓存区[#4]        ; 1触发半自动上升
+RUNG_COMMENT
+;触发螺丝机气缸手动下降
+;
+LD 触发螺丝机气缸手动下降
+MOV #1 发数据缓存区[#5]        ; 1触发气缸手动下降
+LDB 触发螺丝机气缸手动下降
+MOV #0 发数据缓存区[#5]        ; 1触发气缸手动下降
+RUNG_COMMENT
+;触发螺丝机气缸手动上升
+;
+LD 触发螺丝机气缸手动上升
+MOV #1 发数据缓存区[#6]        ; 1气缸手动上升
+LDB 触发螺丝机气缸手动上升
+MOV #0 发数据缓存区[#6]        ; 1气缸手动上升
+RUNG_COMMENT
+;触发螺丝机手动紧螺丝
+;
+LD 触发螺丝机手动紧螺丝
+MOV #1 发数据缓存区[#7]        ; 1手动紧螺丝
+LDB 触发螺丝机手动紧螺丝
+MOV #0 发数据缓存区[#7]        ; 1手动紧螺丝
+RUNG_COMMENT
+;螺丝机缩回到位映射
+LD= 收数据缓存区[#10] #1       ; 螺丝机缩回到位
+OUT 螺丝机缩回到位
+LD= 收数据缓存区[#11] #1       ; 螺丝机伸出到位
+OUT 螺丝机伸出到位
+END
+ENDH

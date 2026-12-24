@@ -1,0 +1,65 @@
+// InstParseVersion: V1.02
+Start:
+t_g.INT_QGB.value = 0
+t_p.INT_NGBan.value = 0
+t_g.INT_FZZ.value = 0
+t_g.INT_QCPB.value = 0
+t_g.INT_QJT.value = 0
+SetDO8421{beginPort=10,endPort=11,setV=1}
+Wait{T=t_p.INT_ZK}
+WaitCondition{JudgeCondi="t_p.DI_ziju3.value == 1",T=1500,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ziju1,Val=1}
+    Stop{}
+    SetSimDO{SimIO=t_p.SimDO_ziju1,Val=0}
+ENDIF
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+/*取中转上*/
+t_p.INT_ZhongZhuan.value = 13
+MovJOffset{RP=t_p.ZZ_Qu,TP=t_p.DCPOS_ZZS,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C50}
+/*取中转前*/
+t_p.INT_ZhongZhuan.value = 14
+MovLOffset{RP=t_p.ZZ_Qu,TP=t_p.DCPOS_ZZQ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*取中转*/
+t_p.INT_ZhongZhuan.value = 15
+MovLOffsetC{RP=t_p.ZZ_Qu,TPX=0,TPY=0,TPZ=-15,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+t_p.INT_ZhongZhuan.value = 16
+MovL{P=t_p.ZZ_Qu,V=t_s.V200,B="FINE"}
+--MovLOffsetC{RP=t_l.P0,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+SetDO8421{beginPort=10,endPort=11,setV=2}
+--Wait{T=500}
+/*真空检测*/
+Wait{T=t_p.INT_ZK}
+WaitCondition{JudgeCondi="t_p.DI_ziju4.value == 1",T=1500,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ziju2,Val=1}
+    Stop{}
+    SetSimDO{SimIO=t_p.SimDO_ziju2,Val=0}
+ENDIF
+WaitCondition{JudgeCondi="t_p.DI_ziju1.value == 1",T=1500,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ganyingbaojin1,Val=1}
+    Stop{}
+    SetSimDO{SimIO=t_p.SimDO_ganyingbaojin1,Val=0}
+ENDIF
+WaitCondition{JudgeCondi="t_p.DI_ziju2.value == 1",T=1500,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ganyingbaojin2,Val=1}
+    Stop{}
+    SetSimDO{SimIO=t_p.SimDO_ganyingbaojin2,Val=0}
+ENDIF
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+/*气缸交互*/
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 26",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+/*记忆有料*/
+t_p.REAL_YouLiao.value = 2
+/*取中转上抬*/
+t_p.INT_ZhongZhuan.value = 1
+MovLOffsetC{RP=t_p.ZZ_Qu,TPX=0,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+t_p.INT_ZhongZhuan.value = 2
+MovLOffsetC{RP=t_p.ZZ_Qu,TPX=0,TPY=0,TPZ=500,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C50}
+--SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

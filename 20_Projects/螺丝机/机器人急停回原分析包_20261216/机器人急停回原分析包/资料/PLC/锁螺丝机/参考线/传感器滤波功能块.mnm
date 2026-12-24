@@ -1,0 +1,30 @@
+DEVICE:59
+;MODULE:传感器滤波功能块
+;MODULE_TYPE:2
+AREA_ST
+;IF 传感器名称 THEN
+;    传感器立即有效 := TRUE;
+;ELSE
+;    传感器立即有效 := FALSE;
+;END_IF;
+;定时器[0](In := 传感器名称, PT := 传感器滤波时间);
+;IF 定时器[0].Q THEN
+;    传感器滤波有效 := TRUE;
+;ELSE
+;    传感器滤波有效 := FALSE;
+;END_IF;
+;
+;IF NOT 传感器名称 THEN
+;    传感器立即无效 := TRUE;
+;ELSE
+;    传感器立即无效 := FALSE;
+;END_IF;
+;
+;定时器[1](In := 传感器名称, PT := 传感器滤波时间);
+;IF 定时器[1].Q THEN
+;    传感器滤波无效 := TRUE;
+;ELSE
+;    传感器滤波无效 := FALSE;
+;END_IF;
+END
+ENDH

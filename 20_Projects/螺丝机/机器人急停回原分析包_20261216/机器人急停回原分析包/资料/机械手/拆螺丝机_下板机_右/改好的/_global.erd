@@ -1,0 +1,8 @@
+Home={_type="APOSARRAY",count=8}
+FangBan={_type="CPOSARRAY",count=10}
+AREA0={_type="AREA",id=0,activate=true,isInArea=true,initActivate=true,areaType=2,areaShape=0,refSysScope=0,refSysName="World",enInPut=false,enInHigh=true,diType=0,InputActStatePort=11,enOutPut=true,enOutHigh=false,doType=12,OutputActStatePort=17,StartPointX=0.000000,StartPointY=-1232.080000,StartPointZ=1800.000000,lenXR=1000.000000,lenYH=-1000.000000,lenZ=-1800.000000,isFlangeEnd=0,res={_type="RESERVED",R1=0.000000,R2=0.000000,R3=0.000000,R4=0.000000,R5=0.000000,R6=0.000000,R7=0.000000,R8=0.000000,R9=0.000000,R10=0.000000,R11=0.000000,R12=0.000000,R13=0.000000,R14=0.000000,R15=0.000000,R16=0.000000,R17=0.000000,R18=0.000000,R19=0.000000,R20=0.000000,R21=0.000000,R22=0.000000,R23=0.000000,R24=0.000000,R25=0.000000,R26=0.000000,R27=0.000000,R28=0.000000,R29=0.000000,R30=0.000000},note=" ",speedFactorLimit=100}
+INT_QJT={_type="INT",value=1,saveflag=true,note=""}
+INT_FZZ={_type="INT",value=0,saveflag=true,note=""}
+INT_QGB={_type="INT",value=0,saveflag=true,note=""}
+INT_QCPB={_type="INT",value=0,saveflag=true,note=""}
+FangBanGDW={_type="CPOSARRAY",count=10}

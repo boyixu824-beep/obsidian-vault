@@ -1,0 +1,40 @@
+DEVICE:59
+;MODULE:生产周期功能块
+;MODULE_TYPE:2
+AREA_ST
+;下降沿(CLK:=计时开始);
+;上升沿(CLK:=计时开始);
+;IF 上升沿.Q THEN
+;	计时条件:=TRUE;
+;END_IF;
+;
+;IF 下降沿.Q   THEN
+;	上一产品周期:=当前产品周期;
+;	计时条件:=FALSE;
+;	当前产品周期:=0;
+;END_IF;
+;
+;//TON_1(IN:=计时条件 AND 启动运行,PT:=T#99H,ET=>当前产品周期);
+;
+;IF 计时条件 AND 启动运行 AND CR2004 THEN
+;Inc(InOut := 当前产品周期);
+;
+;END_IF;
+;IF CT清除 THEN
+;上一产品周期:=0;
+;END_IF;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+;
+END
+ENDH

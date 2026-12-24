@@ -1,0 +1,1038 @@
+拆螺丝机_上板机_左　改好的
+程序每行前面的 4 位数是示教器行号。行首 -- 是屏蔽的行。
+
+==== main.erp ====
+0001  Start:
+0002  /*后台*/
+0003  RUN HouTai
+0004  CALL init2
+0005  --RUN HouTai
+0006  PulseSimOut{IO=t_p.SimDO_huiyuanwancheng,Val=1,Time=1500,InterEnable=0}
+0007  --PulseSimOut{IO=t_p.SimDO_youliaoqing1,Val=0,Time=1500,InterEnable=0}
+0008  SetSimAO{SimIO=t_p.SimAO_DongZuo,Val=0}
+0009  Loop:
+0010  /*取治具*/
+0011  IF ( t_p.DongZuo.value == 1 or t_p.DongZuo.value == 11 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+0012      CALL QuZhiJu
+0013  ENDIF
+0014  /*放治具*/
+0015  IF ( t_p.DongZuo.value == 2 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+0016      CALL FangZhiJu
+0017  ENDIF
+0018  /*取产品*/
+0019  IF ( t_p.DongZuo.value == 4 or t_p.DongZuo.value == 5 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+0020      CALL QuCP
+0021  ENDIF
+0022  /*放产品*/
+0023  IF ( t_p.DongZuo.value >= 24 and t_p.DongZuo.value <= 27 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+0024      CALL SaoMa
+0025  ENDIF
+0026  IF ( t_p.DongZuo.value == 6 or t_p.DongZuo.value == 7 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+0027      CALL FangCP
+0028  ENDIF
+0029  Wait{T=50}
+0030  GOTO Loop
+0031  End;
+
+==== FangCP.erp ====
+0001  Start:
+0002  t_p.INT_ZiJu.value = 0
+0003  /*放产品程序*/
+0004  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0005  IF t_p.Pro_DongZuo.value == 6 THEN
+0006      t_p.FangCP = t_p.FangCP_1
+0007  ELSIF t_p.Pro_DongZuo.value == 7 THEN
+0008      t_p.FangCP = t_p.FangCP_2
+0009  ELSE
+0010      Stop{}
+0011  ENDIF
+0012  /*放产品上*/
+0013  t_p.INT_CPB.value = 12
+0014  MovJ{P=t_p.fangCP_GuoDu1,B="RELATIVE"}
+0015  t_p.INT_CPB.value = 13
+0016  MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0017  /*放产品位*/
+0018  t_p.INT_CPB.value = 14
+0019  MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0020  --MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0021  t_p.INT_CPB.value = 16
+0022  MovL{P=t_p.FangCP,V=t_s.V100,B="FINE"}
+0023  /*气缸*/
+0024  SetDO8421{beginPort=14,endPort=15,setV=2}
+0025  SetDO8421{beginPort=16,endPort=17,setV=2}
+0026  SetDO8421{beginPort=18,endPort=19,setV=2}
+0027  SetDO8421{beginPort=20,endPort=21,setV=2}
+0028  /*真空*/
+0029  Wait{T=t_p.INT_zk}
+0030  SetDO8421{beginPort=14,endPort=21,setV=0}
+0031  t_p.REAL_YouLiao.value = 1
+0032  /*放产品上*/
+0033  t_p.INT_CPB.value = 17
+0034  MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0035  t_p.INT_CPB.value = 18
+0036  MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0037  --MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+0038  /*原点*/
+0039  t_p.INT_CPB.value = 19
+0040  MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0041  t_p.INT_CPB.value = 0
+0042  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0043  End;
+
+==== FangZhiJu.erp ====
+0001  Start:
+0002  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0003  IF t_p.INT_ZhongZhuan.value == 1 THEN
+0004      GOTO AAA
+0005  ENDIF
+0006  /*放治具过度*/
+0007  t_p.INT_ZiJu.value = 8
+0008  MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0009  t_p.INT_ZiJu.value = 22
+0010  MovJ{P=t_p.FangZhiju_GuoDu_4,B="FINE"}
+0011  t_p.INT_ZiJu.value = 9
+0012  MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+0013  t_p.INT_ZiJu.value = 10
+0014  MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0015  AAA:
+0016  t_p.INT_ZhongZhuan.value = 0
+0017  /*放治具上*/
+0018  t_p.INT_ZiJu.value = 12
+0019  MovJOffset{RP=t_p.FangZhiJu,TP=t_p.DCPOS_FangZhiJu_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0020  t_p.INT_ZiJu.value = 13
+0021  MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0022  /*放治具位*/
+0023  t_p.INT_ZiJu.value = 14
+0024  MovL{P=t_p.FangZhiJu,V=t_s.V100,B="FINE"}
+0025  /*气缸*/
+0026  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0027  WaitCondition{JudgeCondi="t_p.DongZuo.value == 3",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0028  SetDO8421{beginPort=10,endPort=11,setV=1}
+0029  t_p.INT_ZiJu.value = 15
+0030  Wait{T=300}
+0031  /*真空*/
+0032  Wait{T=t_p.INT_zk}
+0033  WaitDI{IO=t_p.DI_ZhiJu2,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0034  IF t_p.INT_Retun.value ~= 0 THEN
+0035      SetRtToErr{msg="真空报警",eid=90001}
+0036  ENDIF
+0037  --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0038  /*气缸交互*/
+0039  --WaitCondition{JudgeCondi="t_p.DongZuo.value == 3",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0040  /*有料记忆清除*/
+0041  t_p.REAL_YouLiao.value = 1
+0042  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0043  /*放治具偏移1*/
+0044  t_p.INT_ZiJu.value = 15
+0045  MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100}
+0046  /*放治具偏移2*/
+0047  t_p.INT_ZiJu.value = 16
+0048  MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+0049  /*放治具过度*/
+0050  --MovJ{P=t_p.FangZhiJu_GuoDu,B="RELATIVE",C=t_s.C30}
+0051  t_p.INT_ZiJu.value = 17
+0052  MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0053  t_p.INT_ZiJu.value = 0
+0054  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0055  End;
+
+==== HouTai.erp ====
+0001  Start:
+0002  GetSimAIToVar{SimIO=t_p.SimAI_DongZuo,Var=t_p.DongZuo}
+0003  SetSimAOByVar{SimIO=t_p.SimAO_YouLiao,Var=t_p.REAL_YouLiao}
+0004  Wait{T=50}
+0005  GOTO Start
+0006  End;
+
+==== QuCP.erp ====
+0001  Start:
+0002  t_p.INT_ZhongZhuan.value = 0
+0003  t_p.INT_ZiJu.value = 0
+0004  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0005  IF t_p.REAL_YouLiao.value == 3 THEN
+0006      GOTO AAA
+0007  ENDIF
+0008  /*判断取产品位置*/
+0009  IF t_p.Pro_DongZuo.value == 4 THEN
+0010      t_p.QuCP = t_p.QuCP_1
+0011  ELSIF t_p.Pro_DongZuo.value == 5 THEN
+0012      t_p.QuCP = t_p.QuCP_2
+0013  ELSE
+0014      Stop{}
+0015  ENDIF
+0016  /*取产品过度*/
+0017  t_p.INT_CPB.value = 1
+0018  MovJ{P=t_p.QuCP_GuoDu,B="RELATIVE"}
+0019  /*取产品上*/
+0020  t_p.INT_CPB.value = 2
+0021  MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0022  /*取产品上*/
+0023  t_p.INT_CPB.value = 3
+0024  MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="RELATIVE"}
+0025  /*取产品上*/
+0026  t_p.INT_CPB.value = 4
+0027  MovL{P=t_p.QuCP,V=t_s.V30,B="FINE"}
+0028  /*气缸*/
+0029  t_p.INT_CPB.value = 5
+0030  SetDO8421{beginPort=14,endPort=15,setV=1}
+0031  SetDO8421{beginPort=16,endPort=17,setV=1}
+0032  SetDO8421{beginPort=18,endPort=19,setV=1}
+0033  SetDO8421{beginPort=20,endPort=21,setV=1}
+0034  Wait{T=500}
+0035  /*真空*/
+0036  Wait{T=t_p.INT_zk}
+0037  WaitDI{IO=t_p.DI_zk1,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0038  IF t_p.INT_Retun.value ~= 0 THEN
+0039      SetSimDO{SimIO=t_p.SimDO_ZK1,Val=1}
+0040      WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0041      t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0042      SetSimDO{SimIO=t_p.SimDO_ZK1,Val=0}
+0043      SetDO8421{beginPort=14,endPort=15,setV=2}
+0044      SetDO8421{beginPort=16,endPort=17,setV=2}
+0045      SetDO8421{beginPort=18,endPort=19,setV=2}
+0046      SetDO8421{beginPort=20,endPort=21,setV=2}
+0047      Wait{T=t_p.INT_zk}
+0048      SetDO8421{beginPort=14,endPort=21,setV=0}
+0049      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0050      t_p.INT_CPB.value = 20
+0051      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0052      --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0053      t_p.INT_CPB.value = 23
+0054      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0055      GOTO A
+0056  ENDIF
+0057  WaitDI{IO=t_p.DI_zk2,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0058  IF t_p.INT_Retun.value ~= 0 THEN
+0059      SetSimDO{SimIO=t_p.SimDO_ZK2,Val=1}
+0060      WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0061      t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0062      SetSimDO{SimIO=t_p.SimDO_ZK2,Val=0}
+0063      SetDO8421{beginPort=14,endPort=15,setV=2}
+0064      SetDO8421{beginPort=16,endPort=17,setV=2}
+0065      SetDO8421{beginPort=18,endPort=19,setV=2}
+0066      SetDO8421{beginPort=20,endPort=21,setV=2}
+0067      Wait{T=t_p.INT_zk}
+0068      SetDO8421{beginPort=14,endPort=21,setV=0}
+0069      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0070      t_p.INT_CPB.value = 20
+0071      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0072      --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0073      t_p.INT_CPB.value = 23
+0074      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0075      GOTO A
+0076  ENDIF
+0077  WaitDI{IO=t_p.DI_zk3,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0078  IF t_p.INT_Retun.value ~= 0 THEN
+0079      SetSimDO{SimIO=t_p.SimDO_ZK3,Val=1}
+0080      WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0081      t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0082      SetSimDO{SimIO=t_p.SimDO_ZK3,Val=0}
+0083      SetDO8421{beginPort=14,endPort=15,setV=2}
+0084      SetDO8421{beginPort=16,endPort=17,setV=2}
+0085      SetDO8421{beginPort=18,endPort=19,setV=2}
+0086      SetDO8421{beginPort=20,endPort=21,setV=2}
+0087      Wait{T=t_p.INT_zk}
+0088      SetDO8421{beginPort=14,endPort=21,setV=0}
+0089      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0090      t_p.INT_CPB.value = 20
+0091      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0092      --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0093      t_p.INT_CPB.value = 23
+0094      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0095      GOTO A
+0096  ENDIF
+0097  WaitDI{IO=t_p.DI_zk4,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0098  IF t_p.INT_Retun.value ~= 0 THEN
+0099      SetSimDO{SimIO=t_p.SimDO_ZK4,Val=1}
+0100      WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0101      t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0102      SetSimDO{SimIO=t_p.SimDO_ZK4,Val=0}
+0103      SetDO8421{beginPort=14,endPort=15,setV=2}
+0104      SetDO8421{beginPort=16,endPort=17,setV=2}
+0105      SetDO8421{beginPort=18,endPort=19,setV=2}
+0106      SetDO8421{beginPort=20,endPort=21,setV=2}
+0107      Wait{T=t_p.INT_zk}
+0108      SetDO8421{beginPort=14,endPort=21,setV=0}
+0109      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0110      t_p.INT_CPB.value = 20
+0111      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0112      --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0113      t_p.INT_CPB.value = 23
+0114      MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0115      GOTO A
+0116  ENDIF
+0117  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0118  /*气缸交互*/
+0119  WaitCondition{JudgeCondi="t_p.DongZuo.value == 16",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0120  /*记忆有料*/
+0121  t_p.INT_CPB.value = 7
+0122  t_p.REAL_YouLiao.value = 3
+0123  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0124  /*取产品上*/
+0125  MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=3,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+0126  --MovLOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="RELATIVE"}
+0127  /*取产品上*/
+0128  t_p.INT_CPB.value = 8
+0129  MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+0130  --MovLOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="RELATIVE"}
+0131  t_p.INT_CPB.value = 9
+0132  MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0133  /*取产品过度*/
+0134  --MovJ{P=t_p.QuCP_GuoDu,B="RELATIVE",C=t_s.C30}
+0135  t_p.INT_CPB.value = 10
+0136  MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0137  AAA:
+0138  Wait{T=300}
+0139  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0140  WaitCondition{JudgeCondi="t_p.DongZuo.value == 24",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0141  CALL SaoMa
+0142  IF 1 > 2 THEN
+0143      A:
+0144      t_p.Pro_DongZuo.value = 0
+0145      --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0146  ENDIF
+0147  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0148  End;
+
+==== QuZhiJu.erp ====
+0001  Start:
+0002  IF t_p.REAL_YouLiao.value == 2 THEN
+0003      t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0004      GOTO AAA
+0005  ENDIF
+0006  t_p.INT_ZhongZhuan.value = 0
+0007  t_p.INT_CPB.value = 0
+0008  SetDO8421{beginPort=10,endPort=11,setV=1}
+0009  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0010  IF t_p.DongZuo.value == 1 THEN
+0011      t_p.QuZhiJu = t_p.QuZhiJu1
+0012      t_p.BOOL_ZJ_1_2.value = true
+0013  ELSIF t_p.DongZuo.value == 11 THEN
+0014      t_p.QuZhiJu = t_p.QuZhiJu2
+0015      t_p.BOOL_ZJ_1_2.value = false
+0016  ELSE
+0017      Stop{}
+0018  ENDIF
+0019  /*取治具过度*/
+0020  t_p.INT_ZiJu.value = 1
+0021  MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+0022  /*取治具前*/
+0023  t_p.INT_ZiJu.value = 2
+0024  MovJOffset{RP=t_p.QuZhiJu,TP=t_p.DCPOS_QuZhiJu_X,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0025  t_p.INT_ZiJu.value = 3
+0026  MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=-20,TPZ=-3,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+0027  t_p.INT_ZiJu.value = 21
+0028  MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=0,TPZ=-3,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+0029  /*取治具*/
+0030  t_p.INT_ZiJu.value = 4
+0031  MovL{P=t_p.QuZhiJu,V=t_s.V100,B="FINE"}
+0032  /*气缸交互*/
+0033  --Stop{}
+0034  SetDO8421{beginPort=10,endPort=11,setV=2}
+0035  /*真空*/
+0036  Wait{T=t_p.INT_zk}
+0037  WaitDI{IO=t_p.DI_qg1,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0038  IF t_p.INT_Retun.value ~= 0 THEN
+0039  SetSimDO{SimIO=t_p.SimDO_qgbj,Val=1}
+0040  Wait{T=30}
+0041  SetSimDO{SimIO=t_p.SimDO_qgbj,Val=0}
+0042  ENDIF
+0043  WaitDI{IO=t_p.DI_ZhiJu1,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0044  IF t_p.INT_Retun.value ~= 0 THEN
+0045      SetSimDO{SimIO=t_p.SimDO_ganyingbaojing1,Val=1}
+0046      Wait{T=30}
+0047      SetSimDO{SimIO=t_p.SimDO_ganyingbaojing1,Val=0}
+0048  ENDIF
+0049  WaitDI{IO=t_p.DI_ZhiJu2,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0050  IF t_p.INT_Retun.value ~= 0 THEN
+0051      SetSimDO{SimIO=t_p.SimDO_ganyingbaojing2,Val=1}
+0052      Wait{T=30}
+0053      SetSimDO{SimIO=t_p.SimDO_ganyingbaojing2,Val=0}
+0054  ENDIF
+0055  /*记忆有料*/
+0056  t_p.REAL_YouLiao.value = 2
+0057  /*取治具*/
+0058  t_p.INT_ZiJu.value = 5
+0059  MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=0,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0060  t_p.INT_ZiJu.value = 6
+0061  MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=750,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0062  /*取治具过度*/
+0063  t_p.INT_ZiJu.value = 7
+0064  MovJ{P=t_p.QuZhiJu_GuoDu_2,B="RELATIVE",C=t_s.C50}
+0065  AAA:
+0066  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0067  --Wait{T=100}
+0068  End;
+
+==== SaoMa.erp ====
+0001  Start:
+0002  t_p.INT_CPB.value = 11
+0003  bbb:
+0004  WaitCondition{JudgeCondi="t_p.DongZuo.value == 25 or t_p.DongZuo.value == 24 or t_p.DongZuo.value == 26 or t_p.DongZuo.value == 27",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0005  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0006  IF t_p.Pro_DongZuo.value == 24 THEN
+0007      GOTO sm1
+0008  ELSIF t_p.Pro_DongZuo.value == 25 THEN
+0009      GOTO sm2
+0010  ELSIF t_p.Pro_DongZuo.value == 26 THEN
+0011      GOTO sm3
+0012  ELSIF t_p.Pro_DongZuo.value == 27 THEN
+0013      GOTO sm4
+0014  ELSE
+0015      GOTO bbb
+0016  ENDIF
+0017  --WaitCondition{JudgeCondi="t_p.DongZuo.value == 24",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0018  sm1:
+0019  MovL{P=t_p.SaoMa1_1,B="FINE"}
+0020  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0021  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0022  WaitCondition{JudgeCondi="t_p.DongZuo.value == 25 or t_p.DongZuo.value == 28",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0023  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0024  IF t_p.Pro_DongZuo.value == 28 THEN
+0025      MovL{P=t_p.SaoMa1_2,B="FINE"}
+0026      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0027      WaitCondition{JudgeCondi="t_p.DongZuo.value == 25 or t_p.DongZuo.value == 24",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0028      IF t_p.DongZuo.value == 24 THEN
+0029          GOTO aaa
+0030      ENDIF
+0031  ENDIF
+0032  sm2:
+0033  MovL{P=t_p.SaoMa2_1,B="FINE"}
+0034  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0035  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0036  WaitCondition{JudgeCondi="t_p.DongZuo.value == 26 or t_p.DongZuo.value == 29",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0037  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0038  IF t_p.Pro_DongZuo.value == 29 THEN
+0039      MovL{P=t_p.SaoMa2_2,B="FINE"}
+0040      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0041      WaitCondition{JudgeCondi="t_p.DongZuo.value == 26 or t_p.DongZuo.value == 25",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0042      IF t_p.DongZuo.value == 25 THEN
+0043          GOTO aaa
+0044      ENDIF
+0045  ENDIF
+0046  sm3:
+0047  MovL{P=t_p.SaoMa3_1,B="FINE"}
+0048  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0049  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0050  WaitCondition{JudgeCondi="t_p.DongZuo.value == 27 or t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0051  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0052  IF t_p.Pro_DongZuo.value == 30 THEN
+0053      MovL{P=t_p.SaoMa3_2,B="FINE"}
+0054      --t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0055      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0056      WaitCondition{JudgeCondi="t_p.DongZuo.value == 27 or t_p.DongZuo.value == 26",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0057      IF t_p.DongZuo.value == 26 THEN
+0058          GOTO aaa
+0059      ENDIF
+0060  ENDIF
+0061  sm4:
+0062  MovL{P=t_p.SaoMa4_1,B="FINE"}
+0063  t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0064  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0065  WaitCondition{JudgeCondi="t_p.DongZuo.value == 6 or t_p.DongZuo.value == 31 or t_p.DongZuo.value == 7",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0066  IF t_p.DongZuo.value == 31 THEN
+0067      --t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0068      MovL{P=t_p.SaoMa4_2,B="FINE"}
+0069      t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0070      SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0071      WaitCondition{JudgeCondi="t_p.DongZuo.value == 6 or t_p.DongZuo.value == 27",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+0072      IF t_p.DongZuo.value == 27 THEN
+0073          GOTO aaa
+0074      ENDIF
+0075  ENDIF
+0076  --t_p.Pro_DongZuo.value = t_p.DongZuo.value
+0077  aaa:
+0078  End;
+
+==== home.erp ====
+0001  Start:
+0002  MovJ{P=t_p.Home,B="FINE"}
+0003  --SetDO8421{beginPort=10,endPort=11,setV=1}
+0004  Wait{T=500}
+0005  SetDO8421{beginPort=10,endPort=11,setV=2}
+0006  Wait{T=500}
+0007  SetDO8421{beginPort=14,endPort=15,setV=1}
+0008  SetDO8421{beginPort=16,endPort=17,setV=1}
+0009  SetDO8421{beginPort=18,endPort=19,setV=1}
+0010  SetDO8421{beginPort=20,endPort=21,setV=1}
+0011  Wait{T=500}
+0012  SetDO8421{beginPort=14,endPort=15,setV=2}
+0013  SetDO8421{beginPort=16,endPort=17,setV=2}
+0014  SetDO8421{beginPort=18,endPort=19,setV=2}
+0015  SetDO8421{beginPort=20,endPort=21,setV=2}
+0016  /*真空*/
+0017  Wait{T=500}
+0018  SetDO8421{beginPort=14,endPort=21,setV=0}
+0019  End;
+
+==== init2.erp ====
+0001  Start:
+0002  t_p.Pro_DongZuo.value = 0
+0003  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0004  SetOverRide{V=5}
+0005  IF t_p.REAL_YouLiao.value == 2 THEN
+0006      IF t_p.BOOL_ZJ_1_2.value == true THEN
+0007          t_p.QuZhiJu = t_p.QuZhiJu1
+0008      ELSIF t_p.BOOL_ZJ_1_2.value == false THEN
+0009          t_p.QuZhiJu = t_p.QuZhiJu2
+0010      ELSE
+0011          SetRtToErr{msg="自具记忆错误",eid=90001}
+0012      ENDIF
+0013      IF t_p.INT_ZiJu.value == 5 THEN
+0014          t_p.INT_ZiJu.value = 5
+0015          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=0,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0016          t_p.INT_ZiJu.value = 6
+0017          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=750,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0018          t_p.INT_ZiJu.value = 7
+0019          MovJ{P=t_p.QuZhiJu_GuoDu_2,B="RELATIVE",C=t_s.C50}
+0020          t_p.INT_ZiJu.value = 8
+0021          MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0022          t_p.INT_ZiJu.value = 22
+0023          MovJ{P=t_p.FangZhiju_GuoDu_4,B="FINE"}
+0024          t_p.INT_ZiJu.value = 9
+0025          MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+0026          t_p.INT_ZiJu.value = 10
+0027          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0028          t_p.INT_ZhongZhuan.value = 1
+0029      ELSIF t_p.INT_ZiJu.value == 6 THEN
+0030          t_p.INT_ZiJu.value = 6
+0031          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=750,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0032          t_p.INT_ZiJu.value = 7
+0033          MovJ{P=t_p.QuZhiJu_GuoDu_2,B="RELATIVE",C=t_s.C50}
+0034          t_p.INT_ZiJu.value = 8
+0035          MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0036          t_p.INT_ZiJu.value = 22
+0037          MovJ{P=t_p.FangZhiju_GuoDu_4,B="FINE"}
+0038          t_p.INT_ZiJu.value = 9
+0039          MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+0040          t_p.INT_ZiJu.value = 10
+0041          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0042          t_p.INT_ZhongZhuan.value = 1
+0043      ELSIF t_p.INT_ZiJu.value == 7 THEN
+0044          t_p.INT_ZiJu.value = 7
+0045          MovJ{P=t_p.QuZhiJu_GuoDu_2,B="RELATIVE",C=t_s.C50}
+0046          t_p.INT_ZiJu.value = 8
+0047          MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0048          t_p.INT_ZiJu.value = 22
+0049          MovJ{P=t_p.FangZhiju_GuoDu_4,B="FINE"}
+0050          t_p.INT_ZiJu.value = 9
+0051          MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+0052          t_p.INT_ZiJu.value = 10
+0053          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0054          t_p.INT_ZhongZhuan.value = 1
+0055      ELSIF t_p.INT_ZiJu.value == 8 THEN
+0056          t_p.INT_ZiJu.value = 8
+0057          MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0058          t_p.INT_ZiJu.value = 22
+0059          MovJ{P=t_p.FangZhiju_GuoDu_4,B="FINE"}
+0060          t_p.INT_ZiJu.value = 9
+0061          MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+0062          t_p.INT_ZiJu.value = 10
+0063          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0064          t_p.INT_ZhongZhuan.value = 1
+0065      ELSIF t_p.INT_ZiJu.value == 22 THEN
+0066          t_p.INT_ZiJu.value = 22
+0067          MovJ{P=t_p.FangZhiju_GuoDu_4,B="FINE"}
+0068          t_p.INT_ZiJu.value = 9
+0069          MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+0070          t_p.INT_ZiJu.value = 10
+0071          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0072          t_p.INT_ZhongZhuan.value = 1
+0073      ELSIF t_p.INT_ZiJu.value == 9 THEN
+0074          t_p.INT_ZiJu.value = 9
+0075          MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+0076          t_p.INT_ZiJu.value = 10
+0077          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0078          t_p.INT_ZhongZhuan.value = 1
+0079      ELSIF t_p.INT_ZiJu.value == 10 THEN
+0080          t_p.INT_ZiJu.value = 10
+0081          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0082          t_p.INT_ZhongZhuan.value = 1
+0083      ELSIF t_p.INT_ZiJu.value == 12 THEN
+0084          t_p.INT_ZiJu.value = 10
+0085          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0086          t_p.INT_ZhongZhuan.value = 1
+0087      ELSIF t_p.INT_ZiJu.value == 13 THEN
+0088          t_p.INT_ZiJu.value = 12
+0089          MovJOffset{RP=t_p.FangZhiJu,TP=t_p.DCPOS_FangZhiJu_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0090          t_p.INT_ZiJu.value = 10
+0091          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0092          t_p.INT_ZhongZhuan.value = 1
+0093      ELSIF t_p.INT_ZiJu.value == 14 THEN
+0094          t_p.INT_ZiJu.value = 13
+0095          MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0096          t_p.INT_ZiJu.value = 12
+0097          MovJOffset{RP=t_p.FangZhiJu,TP=t_p.DCPOS_FangZhiJu_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0098          t_p.INT_ZiJu.value = 10
+0099          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0100          t_p.INT_ZhongZhuan.value = 1
+0101      ELSIF t_p.INT_ZiJu.value == 15 THEN
+0102          t_p.REAL_YouLiao.value = 1
+0103          SetDO8421{beginPort=10,endPort=11,setV=1}
+0104          Wait{T=t_p.INT_zk}
+0105          SetDO8421{beginPort=10,endPort=11,setV=0}
+0106          t_p.INT_ZiJu.value = 15
+0107          MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100}
+0108          t_p.INT_ZiJu.value = 16
+0109          MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+0110          t_p.INT_ZiJu.value = 17
+0111          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0112          t_p.INT_ZiJu.value = 0
+0113      ENDIF
+0114  ELSIF t_p.REAL_YouLiao.value == 3 THEN
+0115      GetCurCPos{P=t_p.here}
+0116      IF t_p.here.x < 400 THEN
+0117          t_p.QuCP = t_p.QuCP_1
+0118          t_p.FangCP = t_p.FangCP_1
+0119      ELSE
+0120          t_p.QuCP = t_p.QuCP_2
+0121          t_p.FangCP = t_p.FangCP_2
+0122      ENDIF
+0123      IF t_p.INT_CPB.value == 7 THEN
+0124          t_p.INT_CPB.value = 7
+0125          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=3,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+0126          t_p.INT_CPB.value = 8
+0127          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+0128          t_p.INT_CPB.value = 9
+0129          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0130          t_p.INT_CPB.value = 10
+0131          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0132          t_p.INT_CPB.value = 12
+0133          MovJ{P=t_p.fangCP_GuoDu1,B="RELATIVE"}
+0134          t_p.INT_CPB.value = 13
+0135          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0136      ELSIF t_p.INT_CPB.value == 8 THEN
+0137          t_p.INT_CPB.value = 8
+0138          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+0139          t_p.INT_CPB.value = 9
+0140          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0141          t_p.INT_CPB.value = 10
+0142          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0143          t_p.INT_CPB.value = 12
+0144          MovJ{P=t_p.fangCP_GuoDu1,B="RELATIVE"}
+0145          t_p.INT_CPB.value = 13
+0146          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0147      ELSIF t_p.INT_CPB.value == 9 THEN
+0148          t_p.INT_CPB.value = 10
+0149          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0150          t_p.INT_CPB.value = 12
+0151          MovJ{P=t_p.fangCP_GuoDu1,B="RELATIVE"}
+0152          t_p.INT_CPB.value = 13
+0153          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0154      ELSIF t_p.INT_CPB.value == 10 THEN
+0155          t_p.INT_CPB.value = 12
+0156          MovJ{P=t_p.fangCP_GuoDu1,B="RELATIVE"}
+0157          t_p.INT_CPB.value = 13
+0158          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0159      ELSIF t_p.INT_CPB.value == 11 THEN
+0160          GetCurCPos{P=t_p.here}
+0161          t_p.here.z = 1600
+0162          MovJ{P=t_p.here,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0163          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0164          t_p.INT_CPB.value = 13
+0165          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0166      ELSIF t_p.INT_CPB.value == 12 THEN
+0167          t_p.INT_CPB.value = 13
+0168          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0169      ELSIF t_p.INT_CPB.value == 14 THEN
+0170          t_p.INT_CPB.value = 13
+0171          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0172      ELSIF t_p.INT_CPB.value == 16 THEN
+0173          t_p.INT_CPB.value = 14
+0174          MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0175          t_p.INT_CPB.value = 13
+0176          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0177      ENDIF
+0178  ELSIF t_p.REAL_YouLiao.value == 1 THEN
+0179      GetCurCPos{P=t_p.here}
+0180      IF t_p.here.x < 400 THEN
+0181          t_p.QuCP = t_p.QuCP_1
+0182          t_p.FangCP = t_p.FangCP_1
+0183      ELSE
+0184          t_p.QuCP = t_p.QuCP_2
+0185          t_p.FangCP = t_p.FangCP_2
+0186      ENDIF
+0187      IF t_p.BOOL_ZJ_1_2.value == true THEN
+0188          t_p.QuZhiJu = t_p.QuZhiJu1
+0189      ELSIF t_p.BOOL_ZJ_1_2.value == false THEN
+0190          t_p.QuZhiJu = t_p.QuZhiJu2
+0191      ELSE
+0192          SetRtToErr{msg="自具记忆错误",eid=90001}
+0193      ENDIF
+0194      IF t_p.INT_ZiJu.value == 1 THEN
+0195          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0196      ELSIF t_p.INT_ZiJu.value == 2 THEN
+0197          t_p.INT_ZiJu.value = 1
+0198          MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+0199          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0200      ELSIF t_p.INT_ZiJu.value == 3 THEN
+0201          t_p.INT_ZiJu.value = 2
+0202          MovJOffset{RP=t_p.QuZhiJu,TP=t_p.DCPOS_QuZhiJu_X,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0203          t_p.INT_ZiJu.value = 1
+0204          MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+0205          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0206      ELSIF t_p.INT_ZiJu.value == 21 THEN
+0207          t_p.INT_ZiJu.value = 3
+0208          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=-20,TPZ=-3,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+0209          t_p.INT_ZiJu.value = 2
+0210          MovJOffset{RP=t_p.QuZhiJu,TP=t_p.DCPOS_QuZhiJu_X,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0211          t_p.INT_ZiJu.value = 1
+0212          MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+0213          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0214      ELSIF t_p.INT_ZiJu.value == 4 THEN
+0215          SetDO8421{beginPort=10,endPort=11,setV=1}
+0216          WaitCondition{JudgeCondi="t_p.DI_qg2.value == 1",T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+0217          IF t_p.INT_Retun.value == 1 THEN
+0218              SetRtToErr{msg="夹爪没打开",eid=90001}
+0219          ENDIF
+0220          t_p.INT_ZiJu.value = 21
+0221          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=0,TPZ=-3,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+0222          t_p.INT_ZiJu.value = 3
+0223          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=-20,TPZ=-3,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+0224          t_p.INT_ZiJu.value = 2
+0225          MovJOffset{RP=t_p.QuZhiJu,TP=t_p.DCPOS_QuZhiJu_X,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0226          t_p.INT_ZiJu.value = 1
+0227          MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+0228          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0229      ELSIF t_p.INT_ZiJu.value == 15 THEN
+0230          t_p.REAL_YouLiao.value = 1
+0231          SetDO8421{beginPort=10,endPort=11,setV=1}
+0232          Wait{T=t_p.INT_zk}
+0233          SetDO8421{beginPort=10,endPort=11,setV=0}
+0234          t_p.INT_ZiJu.value = 15
+0235          MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100}
+0236          t_p.INT_ZiJu.value = 16
+0237          MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+0238          t_p.INT_ZiJu.value = 17
+0239          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0240          t_p.INT_ZiJu.value = 0
+0241      ELSIF t_p.INT_ZiJu.value == 16 THEN
+0242          t_p.INT_ZiJu.value = 16
+0243          MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+0244          t_p.INT_ZiJu.value = 17
+0245          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0246          t_p.INT_ZiJu.value = 0
+0247      ELSIF t_p.INT_ZiJu.value == 17 THEN
+0248          t_p.INT_ZiJu.value = 17
+0249          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0250          t_p.INT_ZiJu.value = 0
+0251      ENDIF
+0252      IF t_p.INT_CPB.value == 1 THEN
+0253          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0254          t_p.INT_ZiJu.value = 0
+0255      ELSIF t_p.INT_CPB.value == 2 THEN
+0256          t_p.INT_CPB.value = 2
+0257          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0258          t_p.INT_CPB.value = 1
+0259          MovJ{P=t_p.QuCP_GuoDu,B="RELATIVE"}
+0260          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0261          t_p.INT_ZiJu.value = 0
+0262      ELSIF t_p.INT_CPB.value == 3 THEN
+0263          t_p.INT_CPB.value = 2
+0264          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0265          t_p.INT_CPB.value = 1
+0266          MovJ{P=t_p.QuCP_GuoDu,B="RELATIVE"}
+0267          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0268          t_p.INT_ZiJu.value = 0
+0269      ELSIF t_p.INT_CPB.value == 4 THEN
+0270          t_p.INT_CPB.value = 3
+0271          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="RELATIVE"}
+0272          t_p.INT_CPB.value = 2
+0273          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0274          t_p.INT_CPB.value = 1
+0275          MovJ{P=t_p.QuCP_GuoDu,B="RELATIVE"}
+0276          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0277          t_p.INT_ZiJu.value = 0
+0278      ELSIF t_p.INT_CPB.value == 5 THEN
+0279          SetDO8421{beginPort=14,endPort=15,setV=2}
+0280          SetDO8421{beginPort=16,endPort=17,setV=2}
+0281          SetDO8421{beginPort=18,endPort=19,setV=2}
+0282          SetDO8421{beginPort=20,endPort=21,setV=2}
+0283          Wait{T=t_p.INT_zk}
+0284          SetDO8421{beginPort=14,endPort=21,setV=0}
+0285          t_p.INT_CPB.value = 4
+0286          MovL{P=t_p.QuCP,V=t_s.V30,B="FINE"}
+0287          t_p.INT_CPB.value = 3
+0288          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="RELATIVE"}
+0289          t_p.INT_CPB.value = 2
+0290          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0291          t_p.INT_CPB.value = 1
+0292          MovJ{P=t_p.QuCP_GuoDu,B="RELATIVE"}
+0293          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0294          t_p.INT_ZiJu.value = 0
+0295      ELSIF t_p.INT_CPB.value == 7 THEN
+0296          t_p.INT_CPB.value = 7
+0297          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=3,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+0298          t_p.INT_CPB.value = 8
+0299          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+0300          t_p.INT_CPB.value = 9
+0301          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0302          t_p.INT_CPB.value = 10
+0303          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0304          t_p.INT_CPB.value = 12
+0305          MovJ{P=t_p.fangCP_GuoDu1,B="RELATIVE"}
+0306          t_p.INT_CPB.value = 13
+0307          MovJOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCP,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0308      ELSIF t_p.INT_CPB.value == 17 THEN
+0309          t_p.INT_CPB.value = 17
+0310          MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0311          t_p.INT_CPB.value = 18
+0312          MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0313          t_p.INT_CPB.value = 19
+0314          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0315      ELSIF t_p.INT_CPB.value == 18 THEN
+0316          t_p.INT_CPB.value = 18
+0317          MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0318          t_p.INT_CPB.value = 19
+0319          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0320      ELSIF t_p.INT_CPB.value == 19 THEN
+0321          t_p.INT_CPB.value = 19
+0322          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0323      ELSIF t_p.INT_CPB.value == 20 THEN
+0324          SetSimDO8421{beginPort=18,endPort=21,setV=0}
+0325          t_p.INT_CPB.value = 20
+0326          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0327          t_p.INT_CPB.value = 23
+0328          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0329      ELSIF t_p.INT_CPB.value == 23 THEN
+0330          SetSimDO8421{beginPort=18,endPort=21,setV=0}
+0331          t_p.INT_CPB.value = 23
+0332          MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0333      ENDIF
+0334  ENDIF
+0335  End;
+
+==== int.erp ====
+0001  Start:
+0002  SetOverRide{V=5}
+0003  IF t_p.SimDI_16.value == 1 THEN
+0004      t_p.REAL_YouLiao.value = 1
+0005      PulseSimOut{IO=t_p.SimDO_youliaoqing1,Val=1,Time=1500,InterEnable=0}
+0006  ENDIF
+0007  GetCurCPos{P=t_p.here}
+0008  IF t_p.REAL_YouLiao.value == 2 THEN
+0009      IF t_p.here.x > 1000 and t_p.here.y < -475 THEN
+0010          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=0,TPZ=400,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0011          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=200,TPZ=400,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0012          MovJ{P=t_p.QuZhiJu_GuoDu_2,B="RELATIVE",C=t_s.C50}
+0013          MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0014          MovJ{P=t_p.FangZhiJu_GuoDu,B="RELATIVE",C=t_s.C30}
+0015          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0016          t_p.INT_ZhongZhuan.value = 1
+0017      ELSIF t_p.here.x < 1000 and t_p.here.y > -475 and t_p.here.y < -290 THEN
+0018          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=200,TPZ=400,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0019          MovJ{P=t_p.QuZhiJu_GuoDu_2,B="RELATIVE",C=t_s.C50}
+0020          MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0021          MovJ{P=t_p.FangZhiJu_GuoDu,B="RELATIVE",C=t_s.C30}
+0022          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0023          t_p.INT_ZhongZhuan.value = 1
+0024      ELSIF t_p.here.x > 1000 and t_p.here.y > -290 and t_p.here.y < 590 THEN
+0025          MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0026          MovJ{P=t_p.FangZhiJu_GuoDu,B="RELATIVE",C=t_s.C30}
+0027          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0028          t_p.INT_ZhongZhuan.value = 1
+0029      ELSIF t_p.here.x < 230 and t_p.here.x > -345 and t_p.here.y > 468 and t_p.here.y < 608 and t_p.here.z > 1600 THEN
+0030          --MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+0031          MovJ{P=t_p.FangZhiJu_GuoDu,B="RELATIVE",C=t_s.C30}
+0032          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0033          t_p.INT_ZhongZhuan.value = 1
+0034      ELSIF t_p.here.x < 230 and t_p.here.x > -345 and t_p.here.y > 468 and t_p.here.y < 608 and t_p.here.z < 1600 THEN
+0035          MovJOffset{RP=t_p.FangZhiJu,TP=t_p.DCPOS_FangZhiJu_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+0036          MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+0037          t_p.INT_ZhongZhuan.value = 1
+0038      ELSE
+0039          SetRtToErr{msg="未找到路径",eid=90001}
+0040      ENDIF
+0041  ENDIF
+0042  IF t_p.REAL_YouLiao.value == 3 THEN
+0043      IF t_p.here.x > 400 THEN
+0044          t_p.QuCP = t_p.QuCP_2
+0045      ELSIF t_p.here.x < 400 THEN
+0046          t_p.QuCP = t_p.QuCP_1
+0047      ENDIF
+0048      IF t_p.here.y > 1215 and t_p.here.x > 80 and t_p.here.x < 855 THEN
+0049          --MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+0050          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+0051          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0052          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0053          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0054      ELSIF t_p.here.y < 1215 and t_p.here.y > 965 and t_p.here.x > 80 and t_p.here.x < 855 THEN
+0055          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0056          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0057          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0058      ELSIF t_p.here.y < 965 and t_p.here.y > 840 and t_p.here.x > 80 and t_p.here.x < 855 THEN
+0059          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0060          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0061      ELSE
+0062          GetCurCPos{P=t_p.here}
+0063          t_p.here.z = 1600
+0064          MovJ{P=t_p.here,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0065          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0066      ENDIF
+0067  ENDIF
+0068  IF t_p.REAL_YouLiao.value == 1 THEN
+0069      IF t_p.here.x < -340 and t_p.here.z < 1240 THEN
+0070          MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=-40,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100}
+0071          MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-40,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+0072          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0073      ELSIF t_p.here.x < 6 and t_p.here.x > -340 and t_p.here.y < 608 and t_p.here.z < 1200 THEN
+0074          MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-40,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+0075          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0076      ELSIF t_p.here.x > 1100 and t_p.here.y < -480 and t_p.here.z < 1300 THEN
+0077          MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=-20,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+0078          MovJOffset{RP=t_p.QuZhiJu,TP=t_p.DCPOS_QuZhiJu_X,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C50}
+0079          MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+0080          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0081      ELSIF t_p.here.x > 1100 and t_p.here.y < -480 and t_p.here.z > 1300 and t_p.here.z < 1578 THEN
+0082          MovJOffset{RP=t_p.QuZhiJu,TP=t_p.DCPOS_QuZhiJu_X,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C50}
+0083          MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+0084          MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+0085      ELSIF t_p.here.y > 1215 and t_p.here.x > 80 and t_p.here.x < 855 THEN
+0086          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-30,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+0087          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-30,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+0088          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0089          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0090          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0091      ELSIF t_p.here.y < 1215 and t_p.here.y > 965 and t_p.here.x > 80 and t_p.here.x < 855 and t_p.here.z > 1300 THEN
+0092          MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+0093          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0094          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0095      ELSIF t_p.here.y < 1215 and t_p.here.y > 965 and t_p.here.x > 80 and t_p.here.x < 855 and t_p.here.z < 1300 THEN
+0096          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0097          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0098      ELSIF t_p.here.y < 965 and t_p.here.y > 840 and t_p.here.x > 80 and t_p.here.x < 855 THEN
+0099          MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+0100          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0101      ELSE
+0102          GetCurCPos{P=t_p.here}
+0103          t_p.here.z = 1600
+0104          MovJ{P=t_p.here,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0105          MovJ{P=t_p.Home,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+0106      ENDIF
+0107  ENDIF
+0108  t_p.Pro_DongZuo.value = 0
+0109  SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+0110  End;
+
+==== FangCP.erd ====
+P0={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=1433.766500,y=420.283800,z=1193.178500,a=-178.527900,b=-0.028000,c=-179.774100,note=""}
+
+==== QuZhiJu.erd ====
+P0={_type="APOS",a1=4.868700,a2=-1.328100,a3=-16.188500,a4=90.885900,a5=85.446400,a6=72.424300,note=""}
+SimDO0={_type="SimDO",port=0,value=0,note=""}
+
+==== _global.erd ====
+Home={_type="APOSARRAY",count=8}
+AREA0={_type="AREA",id=0,activate=true,isInArea=false,initActivate=true,areaType=2,areaShape=0,refSysScope=0,refSysName="World",enInPut=false,enInHigh=true,diType=0,InputActStatePort=11,enOutPut=true,enOutHigh=false,doType=12,OutputActStatePort=17,StartPointX=0.000000,StartPointY=1030.300000,StartPointZ=1800.000000,lenXR=1800.000000,lenYH=1000.000000,lenZ=-1800.000000,isFlangeEnd=0,res={_type="RESERVED",R1=0.000000,R2=0.000000,R3=0.000000,R4=0.000000,R5=0.000000,R6=0.000000,R7=0.000000,R8=0.000000,R9=0.000000,R10=0.000000,R11=0.000000,R12=0.000000,R13=0.000000,R14=0.000000,R15=0.000000,R16=0.000000,R17=0.000000,R18=0.000000,R19=0.000000,R20=0.000000,R21=0.000000,R22=0.000000,R23=0.000000,R24=0.000000,R25=0.000000,R26=0.000000,R27=0.000000,R28=0.000000,R29=0.000000,R30=0.000000},note=" ",speedFactorLimit=100}
+
+==== _system.erd ====
+nullTool={_type="TOOL",id=0,x=0.000000,y=0.000000,z=0.000000,a=0.000000,b=0.000000,c=0.000000,dyn={_type="LoadDyn",M=0.000000,pos={_type="CenterPos",Mx=0.000000,My=0.000000,Mz=0.000000},tensor={_type="InertiaTensor",Ixx=0.000000,Iyy=0.000000,Izz=0.000000,Ixy=0.000000,Iyz=0.000000,Ixz=0.000000}}}
+World={_type="USERCOOR",id=0,x=0.000000,y=0.000000,z=0.000000,a=0.000000,b=0.000000,c=0.000000}
+FullPayLoad={_type="PAYLOAD",id=0.0000,dyn={_type="LoadDyn",M=-1.0000,pos={_type="CenterPos",Mx=0.0000,My=0.0000,Mz=0.0000},tensor={_type="InertiaTensor",Ixx=0.0000,Iyy=0.0000,Izz=0.0000,Ixy=0.0000,Iyz=0.0000,Ixz=0.0000}}}
+C0={_type="ZONE",per=0.000000,dis=0.000000,vConst=0}
+C5={_type="ZONE",per=5.000000,dis=5.000000,vConst=0}
+C10={_type="ZONE",per=10.000000,dis=10.000000,vConst=0}
+C20={_type="ZONE",per=20.000000,dis=20.000000,vConst=0}
+C30={_type="ZONE",per=30.000000,dis=30.000000,vConst=0}
+C50={_type="ZONE",per=50.000000,dis=50.000000,vConst=0}
+C60={_type="ZONE",per=60.000000,dis=60.000000,vConst=0}
+C80={_type="ZONE",per=80.000000,dis=80.000000,vConst=0}
+C100={_type="ZONE",per=100.000000,dis=100.000000,vConst=0}
+C150={_type="ZONE",per=100.000000,dis=150.000000,vConst=0}
+C200={_type="ZONE",per=100.000000,dis=200.000000,vConst=0}
+V5={_type="SPEED",per=1.000000,tcp=5.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V10={_type="SPEED",per=2.000000,tcp=10.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V30={_type="SPEED",per=3.000000,tcp=30.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V50={_type="SPEED",per=5.000000,tcp=50.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V60={_type="SPEED",per=6.000000,tcp=60.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V80={_type="SPEED",per=8.000000,tcp=80.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V100={_type="SPEED",per=10.000000,tcp=100.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V200={_type="SPEED",per=20.000000,tcp=200.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V300={_type="SPEED",per=30.000000,tcp=300.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V500={_type="SPEED",per=50.000000,tcp=500.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V800={_type="SPEED",per=80.000000,tcp=800.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V1000={_type="SPEED",per=100.000000,tcp=1000.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V1500={_type="SPEED",per=100.000000,tcp=1500.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V2000={_type="SPEED",per=100.000000,tcp=2000.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V3000={_type="SPEED",per=100.000000,tcp=3000.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+V4000={_type="SPEED",per=100.000000,tcp=4000.000000,ori=360.000000,exj_l=360.000000,exj_r=180.000000}
+
+==== array_global.erd ====
+Home[1]={_type="APOS",a2=-60.000000,a3=74.800000,a5=75.000000,a7=0,a8=0,a9=0,a10=0,a11=0,a12=0,a13=0,a14=0,a15=0,a16=0}
+Home[2]={_type="APOS"}
+Home[3]={_type="APOS"}
+Home[4]={_type="APOS"}
+Home[5]={_type="APOS"}
+Home[6]={_type="APOS"}
+Home[7]={_type="APOS"}
+Home[8]={_type="APOS"}
+
+==== main.erd ====
+SimDO0={_type="SimDO",port=0,value=0,note=""}
+
+==== prjglobal.erd ====
+INT_Retun={_type="INT",value=0,saveflag=false,note=""}
+Pro_DongZuo={_type="REAL",value=1.000000,saveflag=false,note=""}
+DongZuo={_type="REAL",value=1.000000,saveflag=false,note=""}
+Home={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=908.258300,y=397.815000,z=1446.983400,a=-179.243500,b=-0.765900,c=179.730500,note=""}
+here={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=0.000000,y=0.000000,z=0.000000,a=0.000000,b=0.000000,c=0.000000,note=""}
+QuZhiJu={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=1121.816500,y=-485.619800,z=1276.780300,a=86.022000,b=-87.783500,c=3.099700,note=""}
+FangZhiJu={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=-342.236500,y=335.478900,z=1223.262500,a=0.371600,b=1.398800,c=-179.808900,note=""}
+QuCP={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=0.000000,y=0.000000,z=0.000000,a=0.000000,b=0.000000,c=0.000000,note=""}
+QuCP_1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=101.105300,y=994.351700,z=1534.568200,a=88.588100,b=88.265100,c=-1.071900,note=""}
+QuCP_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=869.559600,y=988.722400,z=1534.768300,a=86.838900,b=88.262800,c=-2.721900,note=""}
+FangCP={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=1421.683900,y=416.871600,z=1125.586100,a=-178.586500,b=-0.046500,c=-179.775000,note=""}
+REAL_YouLiao={_type="REAL",value=0.000000,saveflag=true,note=""}
+SimAO_DongZuo={_type="SimAO",port=2,value=1.000000,note=""}
+DCPOS_QuZhiJu_Q={_type="DCPOS",dx=0.000000,dy=200.000000,dz=0.000000,da=0.000000,db=0.000000,dc=0.000000,da7=0.000000,da8=0.000000,da9=0.000000,da10=0.000000,da11=0.000000,da12=0.000000,da13=0.000000,da14=0.000000,da15=0.000000,da16=0.000000,note=""}
+QuZhiJu_GuoDu={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=657.624100,y=-422.707800,z=2016.136200,a=85.956500,b=-87.769600,c=3.164500,note=""}
+DI_zk1={_type="DI",port=13,value=0,riseSts=false,downSts=false,note=""}
+DI_zk2={_type="DI",port=14,value=0,riseSts=false,downSts=false,note=""}
+DI_zk3={_type="DI",port=15,value=1,riseSts=false,downSts=false,note=""}
+DI_zk4={_type="DI",port=16,value=0,riseSts=false,downSts=false,note=""}
+DI_ZhiJu1={_type="DI",port=17,value=0,riseSts=false,downSts=true,note=""}
+DI_ZhiJu2={_type="DI",port=18,value=0,riseSts=true,downSts=true,note=""}
+SimDO_ZK1={_type="SimDO",port=18,value=1,note=""}
+SimDO_ZK2={_type="SimDO",port=19,value=0,note=""}
+SimDO_ZK3={_type="SimDO",port=20,value=0,note=""}
+SimDO_ZK4={_type="SimDO",port=21,value=0,note=""}
+INT_zk={_type="INT",value=300,saveflag=false,note=""}
+FangZhiJu_GuoDu={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=-325.403000,y=359.342000,z=1854.725600,a=-10.952800,b=-5.111900,c=-174.266100,note=""}
+DCPOS_FangZhiJu_S={_type="DCPOS",dx=0.000000,dy=0.000000,dz=450.000000,da=0.000000,db=0.000000,dc=0.000000,da7=0.000000,da8=0.000000,da9=0.000000,da10=0.000000,da11=0.000000,da12=0.000000,da13=0.000000,da14=0.000000,da15=0.000000,da16=0.000000,note=""}
+DCPOS_QuCP_1={_type="DCPOS",dx=0.000000,dy=-200.000000,dz=100.000000,da=0.000000,db=0.000000,dc=0.000000,da7=0.000000,da8=0.000000,da9=0.000000,da10=0.000000,da11=0.000000,da12=0.000000,da13=0.000000,da14=0.000000,da15=0.000000,da16=0.000000,note=""}
+DCPOS_QuCP_2={_type="DCPOS",dx=0.000000,dy=-10.000000,dz=0.000000,da=0.000000,db=0.000000,dc=0.000000,da7=0.000000,da8=0.000000,da9=0.000000,da10=0.000000,da11=0.000000,da12=0.000000,da13=0.000000,da14=0.000000,da15=0.000000,da16=0.000000,note=""}
+QuCP_GuoDu={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=397.448300,y=724.322300,z=1600.192400,a=119.337900,b=87.827700,c=27.280100,note=""}
+DCPOS_FangCP={_type="DCPOS",dx=0.000000,dy=0.000000,dz=150.000000,da=0.000000,db=0.000000,dc=0.000000,da7=0.000000,da8=0.000000,da9=0.000000,da10=0.000000,da11=0.000000,da12=0.000000,da13=0.000000,da14=0.000000,da15=0.000000,da16=0.000000,note=""}
+SimAI_DongZuo={_type="SimAI",port=2,value=0.000000,note=""}
+DCPOS_QuZhiJu_X={_type="DCPOS",dx=0.000000,dy=-20.000000,dz=330.000000,da=0.000000,db=0.000000,dc=0.000000,da7=0.000000,da8=0.000000,da9=0.000000,da10=0.000000,da11=0.000000,da12=0.000000,da13=0.000000,da14=0.000000,da15=0.000000,da16=0.000000,note=""}
+QuZhiJu_GuoDu_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=792.206600,y=-227.346000,z=1807.967200,a=179.385200,b=-0.619300,c=-87.787000,note=""}
+SaoMa1_1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=741.420200,y=853.933800,z=1273.529300,a=-92.240800,b=81.030000,c=177.382700,note=""}
+SaoMa1_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=741.418200,y=801.282100,z=1246.947700,a=-96.055300,b=86.672800,c=173.551200,note=""}
+SaoMa2_1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=572.512900,y=853.933900,z=1273.532800,a=-92.240400,b=81.030100,c=177.383100,note=""}
+SaoMa2_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=575.231300,y=801.282100,z=1246.947600,a=-96.054500,b=86.672800,c=173.551900,note=""}
+SaoMa3_1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=402.129800,y=853.933800,z=1273.532800,a=-92.240000,b=81.030100,c=177.383400,note=""}
+SaoMa3_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=400.169100,y=801.282100,z=1246.947700,a=-96.056200,b=86.672800,c=173.550300,note=""}
+SaoMa4_1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=232.739800,y=853.933700,z=1273.533100,a=-92.240500,b=81.030200,c=177.383000,note=""}
+SaoMa4_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=231.106200,y=801.282100,z=1246.947800,a=-96.056000,b=86.672800,c=173.550400,note=""}
+SimAO_YouLiao={_type="SimAO",port=3,value=2.000000,note=""}
+QuCP_GuoDu_1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=194.262700,y=800.915100,z=1325.186000,a=74.879700,b=88.038800,c=-16.982300,note=""}
+fangCP_GuoDu1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=805.460100,y=585.622700,z=1551.413100,a=-179.506800,b=31.257700,c=142.668600,note=""}
+FangZhiju_GuoDu_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=230.248200,y=587.351600,z=1843.705600,a=-88.413000,b=-7.172500,c=-165.201900,note=""}
+FangZhiju_GuoDu_3={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=-459.484500,y=359.342100,z=1790.803700,a=0.815800,b=-3.806300,c=-179.344200,note=""}
+SimDI_16={_type="SimDI",port=16,value=1,riseSts=false,downSts=false,note=""}
+FangCP_1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=1383.010900,y=179.877900,z=1119.626900,a=178.911100,b=-0.464500,c=179.887700,note=""}
+FangCP_2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=1382.464300,y=180.480700,z=1119.375900,a=179.047100,b=-0.464500,c=179.887700,note=""}
+INT_ZhongZhuan={_type="INT",value=0,saveflag=true,note=""}
+QuZhiJu2={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=662.287400,y=-912.121700,z=1694.468400,a=18.070800,b=-88.816800,c=71.163700,note=""}
+QuZhiJu1={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=659.083800,y=-1132.973600,z=1694.722600,a=-8.623600,b=-88.847500,c=97.931100,note=""}
+SimDO_youliaoqing1={_type="SimDO",port=16,value=0,note=""}
+SimDO_huiyuanwancheng={_type="SimDO",port=22,value=0,note=""}
+DI_qg1={_type="DI",port=12,value=0,riseSts=false,downSts=true,note=""}
+DI_qg2={_type="DI",port=11,value=0,riseSts=false,downSts=true,note=""}
+SimDO_qgbj={_type="SimDO",port=23,value=0,note=""}
+SimDO_ganyingbaojing1={_type="SimDO",port=24,value=0,note=""}
+SimDO_ganyingbaojing2={_type="SimDO",port=25,value=0,note=""}
+FangZhiju_GuoDu_4={_type="CPOS",confdata={_type="POSCFG",mode=0,cf1=0,cf2=0,cf3=0,cf4=0,cf5=0,cf6=0},x=-53.801600,y=246.959100,z=1849.910400,a=-51.604400,b=18.717700,c=-150.368300,note=""}
+INT_ZiJu={_type="INT",value=0,saveflag=true,note=""}
+INT_CPB={_type="INT",value=0,saveflag=true,note=""}
+BOOL_ZJ_1_2={_type="BOOL",value=false,saveflag=true,note=""}

@@ -1,0 +1,74 @@
+DEVICE:59
+;MODULE:气缸功能块
+;MODULE_TYPE:2
+AREA_ST
+;//气缸手动输出
+;IF  气缸手动伸出    THEN
+;	 气缸伸出:=TRUE;
+;	 气缸缩回:=FALSE;
+;END_IF;
+;//气缸手动缩回
+;IF  气缸手动缩回  THEN
+;	气缸伸出:=FALSE;
+;	气缸缩回:=TRUE;
+;END_IF;
+;//气缸伸出输出结果
+;IF  气缸伸出  THEN
+;	 气缸伸出输出:=TRUE;
+;	ELSE
+;	 气缸伸出输出:=FALSE;
+;END_IF;
+;//气缸缩回输出结果
+;IF  气缸缩回  THEN
+;	气缸缩回输出:=TRUE;
+;	ELSE
+;	气缸缩回输出:=FALSE;
+;END_IF;
+;//气缸伸出复位气缸缩回
+;TON1(In := 气缸伸出, PT := T#200ms, Q => VAR2, ET => VAR3);
+;IF  气缸伸出 AND NOT VAR2  THEN
+;	气缸缩回:=FALSE;
+;END_IF;
+;//气缸缩回复位气缸伸出
+;TON2(In := 气缸缩回, PT := T#200ms, Q => VAR20, ET => VAR30);
+;IF 气缸缩回 AND NOT VAR20 THEN
+;	气缸伸出:=FALSE;
+;END_IF;
+;
+;
+;
+;
+;气缸原点时间中转:= 气缸原点时间*100000000 ;
+;气缸动点时间中转:= 气缸动点时间*100000000;
+;气缸报警时间中转:= 气缸报警时间*100000000;
+;
+;TON3(In := 气缸原点, PT :=气缸原点时间中转, Q =>气缸原点输出, ET => 气缸原点经过时间);
+;
+;TON4(In := 气缸动点, PT := 气缸动点时间中转, Q =>气缸动点输出, ET => 气缸动点经过时间);
+;
+;
+;IF  气缸伸出 AND NOT 气缸动点输出  THEN
+;	 气缸动点报警:=TRUE;
+;	ELSE
+;	 气缸动点报警:=FALSE;
+;END_IF;
+;
+;IF  气缸缩回 AND NOT 气缸原点输出  THEN
+;	气缸原点报警:=TRUE;
+;	ELSE
+;	气缸原点报警:=FALSE;
+;END_IF;
+;
+;IF  气缸原点报警 OR 气缸动点报警  THEN
+;	气缸报警中转:=TRUE;
+;	ELSE
+;	气缸报警中转:=FALSE;
+;END_IF;
+;TON5(In := 气缸报警中转, PT := 气缸报警时间中转, Q => 气缸报警中转1, ET => 气缸报警经过时间);
+;
+;IF  气缸报警中转1  THEN
+;	气缸报警:=TRUE;
+;END_IF;
+;
+END
+ENDH

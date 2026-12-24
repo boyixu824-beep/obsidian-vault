@@ -1,0 +1,384 @@
+DEVICE:59
+;MODULE:轴功能块
+;MODULE_TYPE:2
+AREA_ST
+;//轴手动/自动速度切换
+;IF 自动运行 OR 速度切换 THEN
+;	运行速度:=自动速度; 
+;ELSE
+;	运行速度:=手动速度;
+;END_IF;
+;
+;IF NOT 自动运行 AND 寸动连续 AND NOT 轴回原点中 THEN
+;	禁止寸动:=FALSE; 
+;ELSE
+;    禁止寸动:=TRUE; 
+;END_IF;
+;
+;IF NOT 自动运行 AND not 寸动连续 AND NOT 轴回原点中 THEN
+;	禁止连续:=FALSE; 
+;ELSE
+;    禁止连续:=TRUE; 
+;END_IF;
+;
+;寸动距离负:=0-寸动距离;
+;寸动距离负2:=0-寸动距离2;
+;
+;//轴使能
+;IF NOT 轴使能 THEN
+;使能标志:=TRUE;
+;ELSE
+;使能标志:=FALSE;
+;END_IF;
+;
+;//读取轴正负原点限位
+;轴正限位 := 轴号.Status.IOStatus.PositiveLimit;// 正限位
+;轴负限位 :=轴号.Status.IOStatus.NegativeLimit;//负限位
+;轴原点 :=轴号.Status.IOStatus.HomeSensor;//原点
+;
+;//轴使能
+;MC_Power1(Axis := 轴号,
+;	Enable := 使能标志,
+;	Status => 轴使能完成标志);
+;	
+;//轴回原点
+;上降沿(CLK :=回原点 );
+;MC_Home1(Axis := 轴号,
+;	Execute := 上降沿.Q,
+;	Done => 回原完成标志,
+;	Busy => 轴回原点中);
+;IF 回原完成标志 THEN
+;回原点完成:=TRUE;
+;END_IF;
+;
+;//轴急停
+;IF 急停 THEN
+;轴急停:=TRUE;
+;ELSE
+;轴急停:=FALSE;
+;END_IF;
+;IF 复位 or 报警复位 THEN
+;轴报警复位:=TRUE;
+;ELSE
+;轴报警复位:=FALSE;
+;END_IF;
+;
+;//轴停止
+;MC_ImmediateStop1(Axis := 轴号,
+;	Execute := 轴急停 OR 轴定位安全条件报警);
+;
+;//轴读取当前位置
+;轴当前位置 := _MC_Axis[轴号.AxisNo].Status.ActPos;
+;
+;
+;//读当前扭矩
+;当前扭矩:=_MC_Axis[轴号.AxisNo].Status.FeedbackTrq;				
+;
+;//轴故障代码
+;轴故障码:=_MC_Axis[轴号.AxisNo].Status.ErrorCode;
+;
+;//读轴报警
+;轴报警:=_MC_Axis[轴号.AxisNo].StatusBit.AxisError;
+;
+;
+;//轴复位
+;MC_Reset1(Axis := 轴号,
+;	Execute := 轴报警复位);
+;	
+;//动作就绪标志
+;MC_OperationEnable1(Enable := TRUE,
+;	Status => 动作就绪标志,
+;	ErrorID => 动作就绪错误代码);
+;
+;//轴手动
+;MC_Jog3(Axis := 轴号,
+;	JogForward :=  手动正,
+;	JogBackward := 手动负,
+;	Fast := TRUE,
+;	Velocity := 10,
+;	VelocityFast := 运行速度,
+;	InchingMovement := 0,
+;	Acceleration := 加速度,
+;	Deceleration := 减速度,
+;	Jerk := 40,
+;	Error => 手动错误,
+;	ErrorID => 手动错误代码);
+;
+;
+;//轴寸动正
+;MC_MoveRelative1(Axis := 轴号,
+;	Execute := 轴寸动安全条件 AND 寸动正,
+;	Distance := 寸动距离,
+;	Velocity := 运行速度,
+;	Acceleration := 加速度,
+;	Deceleration := 减速度,
+;	Done =>寸动正完成);
+;	
+;MC_MoveRelative3(Axis := 轴号,
+;	Execute := 轴寸动安全条件 AND 寸动距离2的寸动正,
+;	Distance := 寸动距离2,
+;	Velocity := 运行速度,
+;	Acceleration := 加速度,
+;	Deceleration := 减速度,
+;	Done =>寸动距离2寸动正完成);
+;
+;
+;//轴寸动负
+;MC_MoveRelative2(Axis := 轴号,
+;	Execute := 轴寸动安全条件 AND 寸动负,
+;	Distance := 寸动距离负,
+;	Velocity := 运行速度,
+;	Acceleration := 加速度,
+;	Deceleration := 减速度,
+;	Done =>寸动负完成);
+;
+;MC_MoveRelative4(Axis := 轴号,
+;	Execute := 轴寸动安全条件 AND 寸动距离2的寸动负,
+;	Distance := 寸动距离负2,
+;	Velocity := 运行速度,
+;	Acceleration := 加速度,
+;	Deceleration := 减速度,
+;	Done =>寸动距离2寸动负完成);
+;
+;
+;//轴绝对定位位置1
+;MC_MoveAbsolute1(Axis := 轴号,
+;					Execute := 定位位置1 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置1,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置1完成);				
+;//轴绝对定位位置2
+;MC_MoveAbsolute2(Axis := 轴号,
+;					Execute := 定位位置2 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置2,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置2完成);		
+;							
+;//轴绝对定位位置3
+;MC_MoveAbsolute3(Axis := 轴号,
+;					Execute := 定位位置3 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置3,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置3完成);				
+;				
+;//轴绝对定位位置4
+;MC_MoveAbsolute4(Axis := 轴号,
+;					Execute := 定位位置4 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置4,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置4完成);				
+;				
+;//轴绝对定位位置5
+;MC_MoveAbsolute5(Axis := 轴号,
+;					Execute := 定位位置5 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置5,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置5完成);				
+;				
+;
+;									
+;//轴绝对定位位置6
+;MC_MoveAbsolute6(Axis := 轴号,
+;					Execute := 定位位置6 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置6,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置6完成);	
+;					
+;//轴绝对定位位置7
+;MC_MoveAbsolute7(Axis := 轴号,
+;					Execute := 定位位置7 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置7,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置7完成);	
+;					
+;//轴绝对定位位置8
+;MC_MoveAbsolute8(Axis := 轴号,
+;					Execute := 定位位置8 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置8,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置8完成);	
+;					
+;//轴绝对定位位置9
+;MC_MoveAbsolute9(Axis := 轴号,
+;					Execute := 定位位置9 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置9,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置9完成);	
+;					
+;//轴绝对定位位置10
+;MC_MoveAbsolute10(Axis := 轴号,
+;					Execute := 定位位置10 AND 轴定位安全条件 AND 回原点完成,
+;					Position := 目标位置10,
+;					Velocity := 运行速度,
+;					Acceleration := 加速度,
+;					Deceleration := 减速度,
+;					Done => 定位位置10完成);	
+;					
+;
+;
+;					
+;
+;IF NOT 轴定位安全条件   AND ( 定位位置1 OR  定位位置2 OR 定位位置3 OR 定位位置4 OR 定位位置5 OR 定位位置6 OR 定位位置7 OR 定位位置8 OR 定位位置9 OR 定位位置10) THEN
+;轴定位安全条件报警:=TRUE;
+;END_IF;
+;
+;
+;IF NOT 轴寸动安全条件 AND (寸动正 OR 寸动负 ) THEN 
+;轴寸动安全条件报警:=TRUE;
+;END_IF;
+;
+;
+;IF 轴急停 OR 轴定位安全条件报警 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置1 THEN
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置2 THEN
+;定位位置1:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置3 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置4 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置5 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置6 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置7 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置8 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置9:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置9 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置10:=FALSE;
+;END_IF;
+;
+;IF 定位位置10 THEN
+;定位位置1:=FALSE;
+;定位位置2:=FALSE;
+;定位位置3:=FALSE;
+;定位位置4:=FALSE;
+;定位位置5:=FALSE;
+;定位位置6:=FALSE;
+;定位位置7:=FALSE;
+;定位位置8:=FALSE;
+;定位位置9:=FALSE;
+;END_IF;
+;
+;
+END
+ENDH

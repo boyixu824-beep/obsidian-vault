@@ -1,0 +1,86 @@
+// InstParseVersion: V1.02
+Start:
+IF t_p.SimDI_16.value == 1 THEN
+    t_p.REAL_YouLiao.value = 1
+ENDIF
+GetCurCPos{P=t_p.here}
+IF t_p.REAL_YouLiao.value == 2 THEN
+    IF t_p.here.x > 600 and t_p.here.z < 1100 THEN
+        MovLOffsetC{RP=t_p.ZZ_Qu,TPX=0,TPY=0,TPZ=500,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C50}
+        GOTO A
+    ELSIF t_p.here.x > 600 and t_p.here.z > 1100 THEN
+        t_p.here.z = 1600
+        MovL{P=t_p.here,B="RELATIVE",C=t_s.C30}
+        MovLOffsetC{RP=t_p.ZZ_Qu,TPX=0,TPY=0,TPZ=500,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C50}
+        GOTO A
+    ENDIF
+ENDIF
+IF t_p.REAL_YouLiao.value == 3 THEN
+    GetCurCPos{P=t_p.here}
+    t_p.here.z = 1600
+    MovL{P=t_p.here,B="RELATIVE",C=t_s.C30}
+    MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+ENDIF
+IF t_p.REAL_YouLiao.value == 4 THEN
+    IF t_p.here.y < -1600 THEN
+        IF t_p.here.x > 200 THEN
+            t_p.CP_Fang = t_p.CP_Fang_2
+        ELSIF t_p.here.x < 200 THEN
+            t_p.CP_Fang = t_p.CP_Fang_1
+        ENDIF
+        MovJOffsetC{RP=t_p.CP_Fang,TPX=0,TPY=50,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300}
+        MovJOffsetC{RP=t_p.CP_Fang,TPX=0,TPY=100,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        MovJ{P=t_p.CP_Fang_GuoDu,B="RELATIVE",C=t_s.C30}
+    ELSE
+        GetCurCPos{P=t_p.here}
+        t_p.here.z = 1600
+        MovL{P=t_p.here,B="RELATIVE",C=t_s.C30}
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+    ENDIF
+ENDIF
+IF t_p.REAL_YouLiao.value == 5 THEN
+    IF t_p.here.x < -280 and t_p.here.z < 1200 THEN
+        MovLOffsetC{RP=t_p.JuTuoBan,TPX=0,TPY=0,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+        MovJ{P=t_p.JuTuoBan_GD1,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+        MovJ{P=t_p.JuTuoBan_GD2,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+        GOTO A
+    ELSIF ( t_p.here.x > -280 and t_p.here.x < -100 ) THEN
+        MovJ{P=t_p.JuTuoBan_GD1,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+        MovJ{P=t_p.JuTuoBan_GD2,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+        GOTO A
+    ELSIF t_p.here.x > -100 THEN
+        MovJ{P=t_p.JuTuoBan_GD2,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+        GOTO A
+    ENDIF
+ENDIF
+IF t_p.Pro_DongZuo.value == 1 THEN
+    IF t_p.here.x < -280 and t_p.here.z < 1200 THEN
+        MovLOffset{RP=t_p.JuTuoBan_QuX,TP=t_p.DCPOS_JT_Q,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C50}
+        MovJOffset{RP=t_p.JuTuoBan_QuX,TP=t_p.DCPOS_JT_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+    ELSIF t_p.here.x < -100 THEN
+        MovJOffset{RP=t_p.JuTuoBan_QuX,TP=t_p.DCPOS_JT_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+    ELSIF t_p.here.y < -1600 THEN
+        IF t_p.here.x > 200 THEN
+            t_p.CP_Fang = t_p.CP_Fang_2
+        ELSIF t_p.here.x < 200 THEN
+            t_p.CP_Fang = t_p.CP_Fang_1
+        ENDIF
+        MovJOffsetC{RP=t_p.CP_Fang,TPX=0,TPY=50,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300}
+        MovJOffsetC{RP=t_p.CP_Fang,TPX=0,TPY=100,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        MovJ{P=t_p.CP_Fang_GuoDu,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    ENDIF
+ELSIF t_p.here.y < -1000 and t_p.here.y > -1600 THEN
+    MovJ{P=t_p.CP_Fang_GuoDu,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+ELSE
+    GetCurCPos{P=t_p.here}
+    t_p.here.z = 1600
+    MovL{P=t_p.here,B="RELATIVE",C=t_s.C30}
+    MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+ENDIF
+MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+A:
+t_p.Pro_DongZuo.value = 0
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

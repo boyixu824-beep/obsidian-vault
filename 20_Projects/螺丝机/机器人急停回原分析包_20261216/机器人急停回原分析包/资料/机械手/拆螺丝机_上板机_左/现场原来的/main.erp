@@ -1,0 +1,31 @@
+// InstParseVersion: V1.02
+Start:
+/*后台*/
+RUN HouTai
+CALL int
+--RUN HouTai
+PulseSimOut{IO=t_p.SimDO_huiyuanwancheng,Val=1,Time=1500,InterEnable=0}
+--PulseSimOut{IO=t_p.SimDO_youliaoqing1,Val=0,Time=1500,InterEnable=0}
+Loop:
+/*取治具*/
+IF ( t_p.DongZuo.value == 1 or t_p.DongZuo.value == 11 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL QuZhiJu
+ENDIF
+/*放治具*/
+IF ( t_p.DongZuo.value == 2 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL FangZhiJu
+ENDIF
+/*取产品*/
+IF ( t_p.DongZuo.value == 4 or t_p.DongZuo.value == 5 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL QuCP
+ENDIF
+/*放产品*/
+IF ( t_p.DongZuo.value >= 24 and t_p.DongZuo.value <= 27 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL SaoMa
+ENDIF
+IF ( t_p.DongZuo.value == 6 or t_p.DongZuo.value == 7 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL FangCP
+ENDIF
+Wait{T=50}
+GOTO Loop
+End;

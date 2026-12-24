@@ -1,0 +1,53 @@
+// InstParseVersion: V1.02
+Start:
+t_g.INT_QGB.value = 0
+t_p.INT_ZhongZhuan.value = 0
+t_g.INT_FZZ.value = 0
+t_g.INT_QCPB.value = 0
+t_g.INT_QJT.value = 0
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.DongZuo.value == 27 THEN
+    t_p.Fang_NG = t_p.Fang_NG_1
+ELSIF t_p.DongZuo.value == 28 THEN
+    t_p.Fang_NG = t_p.Fang_NG_2
+ELSIF t_p.DongZuo.value == 29 THEN
+    t_p.Fang_NG = t_p.Fang_NG_3
+ELSE
+    SetRtToErr{msg="NG号错误",eid=90001}
+ENDIF
+t_p.INT_NGBan.value = 2
+MovLOffsetC{RP=t_p.Fang_NG,TPX=500,TPY=0,TPZ=25,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+t_p.INT_NGBan.value = 3
+MovLOffsetC{RP=t_p.Fang_NG,TPX=0,TPY=0,TPZ=25,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE"}
+t_p.INT_NGBan.value = 4
+MovL{P=t_p.Fang_NG,B="FINE"}
+SetDO8421{beginPort=10,endPort=11,setV=1}
+WaitCondition{JudgeCondi="t_p.DI_ziju3.value == 1",T=1500,InterEnable=0,Ret=t_p.INT_Retun}
+Wait{T=t_p.INT_ZK}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ziju1,Val=1}
+    Stop{}
+    SetSimDO{SimIO=t_p.SimDO_ziju1,Val=0}
+ENDIF
+t_p.INT_NGBan.value = 5
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+t_p.INT_NGBan.value = 6
+MovLOffsetC{RP=t_p.Fang_NG,TPX=0,TPY=0,TPZ=-18,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+t_p.INT_NGBan.value = 7
+MovLOffsetC{RP=t_p.Fang_NG,TPX=500,TPY=0,TPZ=-23,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+t_p.INT_NGBan.value = 8
+MovLOffsetC{RP=t_p.JuTuoBan,TPX=0,TPY=0,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+t_p.INT_NGBan.value = 9
+/*举托过度1*/
+MovL{P=t_p.JuTuoBan_GD1,B="RELATIVE",C=t_s.C50}
+/*举托过度2*/
+t_p.INT_NGBan.value = 10
+MovL{P=t_p.JuTuoBan_GD2,B="RELATIVE",C=t_s.C50}
+t_p.INT_NGBan.value = 11
+MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+t_p.INT_NGBan.value = 0
+t_p.REAL_YouLiao.value = 1
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

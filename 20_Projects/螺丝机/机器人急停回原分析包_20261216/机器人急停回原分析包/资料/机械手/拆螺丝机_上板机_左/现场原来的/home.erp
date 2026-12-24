@@ -1,0 +1,20 @@
+// InstParseVersion: V1.02
+Start:
+MovJ{P=t_p.Home,B="FINE"}
+--SetDO8421{beginPort=10,endPort=11,setV=1}
+Wait{T=500}
+SetDO8421{beginPort=10,endPort=11,setV=2}
+Wait{T=500}
+SetDO8421{beginPort=14,endPort=15,setV=1}
+SetDO8421{beginPort=16,endPort=17,setV=1}
+SetDO8421{beginPort=18,endPort=19,setV=1}
+SetDO8421{beginPort=20,endPort=21,setV=1}
+Wait{T=500}
+SetDO8421{beginPort=14,endPort=15,setV=2}
+SetDO8421{beginPort=16,endPort=17,setV=2}
+SetDO8421{beginPort=18,endPort=19,setV=2}
+SetDO8421{beginPort=20,endPort=21,setV=2}
+/*真空*/
+Wait{T=500}
+SetDO8421{beginPort=14,endPort=21,setV=0}
+End;

@@ -1,0 +1,223 @@
+DEVICE:59
+;MODULE:SM4_电镀设备工位
+;MODULE_TYPE:0
+LD 自动单步运行中
+AND= 工位自动步[#22] #0       ; 电镀设备工位
+MOV #3 工位自动步[#22]        ; 电镀设备工位
+RUNG_COMMENT
+;记忆判断
+LD 自动单步运行中
+AND= 工位自动步[#22] #3       ; 电镀设备工位
+MPS
+LDB 请求电镀线记忆
+ANB 等待电镀设备完成记忆
+ANL
+MOV #4 工位自动步[#22]        ; 电镀设备工位
+MRD
+AND 请求电镀线记忆
+MOV #5 工位自动步[#22]        ; 电镀设备工位
+MPP
+AND 等待电镀设备完成记忆
+MOV #40 工位自动步[#22]       ; 电镀设备工位
+RUNG_COMMENT
+;等待出料托举请求信号
+LD 自动单步运行中
+ANB PLC给入料机侧入料完成         ; R34103
+AND= 工位自动步[#22] #4       ; 电镀设备工位
+AND 出料托举请求电镀设备进料信号
+MOV #5 工位自动步[#22]        ; 电镀设备工位
+LD _AlwaysOn             ; 始终ON
+AND= 工位自动步[#22] #5       ; 电镀设备工位
+MPS
+OUT 电镀设备给出料托举允许进料信号
+MPP
+ANB 出料托举请求电镀设备进料信号
+MOV #10 工位自动步[#22]       ; 电镀设备工位
+RUNG_COMMENT
+;给入料机发动作确认
+LD 自动单步运行中
+AND= 工位自动步[#22] #10      ; 电镀设备工位
+SET PLC给入料机侧动作可能         ; R34104
+MPS
+LD 进入可能1                 ; R34001
+AND 进入可能1或者可能2           ; 0进可能2 1进可能1
+OR HMI_进去可能1
+ANB 进入可能2                ; R34003
+ANB HMI_进去可能2
+ANL
+MPS
+ANB 电镀设备屏蔽开启
+MOV #30 工位自动步[#22]       ; 电镀设备工位
+MPP
+RES HMI_进去可能1
+MPP
+LD 进入可能2                 ; R34003
+OR HMI_进去可能2
+OR 电镀设备屏蔽开启
+ANB 进入可能1或者可能2           ; 0进可能2 1进可能1
+ANL
+MPS
+MOV #20 工位自动步[#22]       ; 电镀设备工位
+MPP
+ANB 电镀设备屏蔽开启
+RES HMI_进去可能2
+RUNG_COMMENT
+;进入可能2 给机器人放进入可能2位置
+LD 自动单步运行中
+AND= 工位自动步[#22] #20      ; 电镀设备工位
+MPS
+FBEAND TON ton4 T#500MS ???
+MOV #3 右机器人输出变量[#17]     ; PLC给机器人 动作码
+SET PLC给入料机侧入料中          ; R34102
+MPP
+AND= 右机器人输入变量[#17] #3    ; 机器人给PLC 动作码
+MOV #40 工位自动步[#22]       ; 电镀设备工位
+MOV #0 右机器人输出变量[#17]     ; PLC给机器人 动作码
+MPS
+SET 等待电镀设备完成记忆
+CON
+RES 请求电镀线记忆
+CON
+SET PLC给入料机侧入料完成         ; R34103
+CON
+SET 进入可能1或者可能2           ; 0进可能2 1进可能1
+CON
+SET 良品加1
+CON
+RES 载板移栽工位给托举工位安全位信号
+CON
+SET 产能加1                 ; 载板数
+MPP
+ANB 屏蔽二维码读取器
+BOX_ST
+;上抛数据.LOADING[2].序号:=上抛数据.LOADING[2].序号+1;
+;上抛数据.LOADING[2].年:=CM700;
+;上抛数据.LOADING[2].月:=CM701;
+;上抛数据.LOADING[2].日:=CM702;
+;上抛数据.LOADING[2].时:=CM703;
+;上抛数据.LOADING[2].分:=CM704;
+;上抛数据.LOADING[2].秒:=CM705;
+;上抛数据.LOADING[2].载具码:=上抛数据.Robot_R.载具码;
+;上抛数据.LOADING[2].产品码1:=上抛数据.Robot_R.产品码1;
+;上抛数据.LOADING[2].产品码2:=上抛数据.Robot_R.产品码2;
+;上抛数据.LOADING[2].产品码3:=上抛数据.Robot_R.产品码3;
+;上抛数据.LOADING[2].产品码4:=上抛数据.Robot_R.产品码4;
+;上抛数据.LOADING[2].产品码5:=上抛数据.Robot_R.产品码5;
+;上抛数据.LOADING[2].产品码6:=上抛数据.Robot_R.产品码6;
+;上抛数据.LOADING[2].产品码7:=上抛数据.Robot_R.产品码7;
+;上抛数据.LOADING[2].产品码8:=上抛数据.Robot_R.产品码8;
+;IF 上抛数据.LOADING[2].序号=101 THEN
+;上抛数据.LOADING[2].序号:=1;
+;END_IF;
+;上抛数据.Robot_R.年:=0;
+;上抛数据.Robot_R.月:=0;
+;上抛数据.Robot_R.日:=0;
+;上抛数据.Robot_R.时:=0;
+;上抛数据.Robot_R.分:=0;
+;上抛数据.Robot_R.秒:=0;
+;上抛数据.Robot_R.载具码:='';
+;上抛数据.Robot_R.产品码1:='';
+;上抛数据.Robot_R.产品码2:='';
+;上抛数据.Robot_R.产品码3:='';
+;上抛数据.Robot_R.产品码4:='';
+;上抛数据.Robot_R.产品码5:='';
+;上抛数据.Robot_R.产品码6:='';
+;上抛数据.Robot_R.产品码7:='';
+;上抛数据.Robot_R.产品码8:='';
+RUNG_COMMENT
+;进入可能1 给机器人放进入可能1位置
+LD 自动单步运行中
+AND= 工位自动步[#22] #30      ; 电镀设备工位
+MPS
+FBEAND TON ton5 T#500MS ???
+MOV #2 右机器人输出变量[#17]     ; PLC给机器人 动作码
+SET PLC给入料机侧入料中          ; R34102
+MPP
+AND= 右机器人输入变量[#17] #2    ; 机器人给PLC 动作码
+MOV #40 工位自动步[#22]       ; 电镀设备工位
+MOV #0 右机器人输出变量[#17]     ; PLC给机器人 动作码
+MPS
+SET 等待电镀设备完成记忆
+CON
+RES 请求电镀线记忆
+CON
+SET PLC给入料机侧入料完成         ; R34103
+CON
+RES 进入可能1或者可能2           ; 0进可能2 1进可能1
+CON
+RES 载板移栽工位给托举工位安全位信号
+CON
+SET 良品加1
+CON
+SET 产能加1                 ; 载板数
+MPP
+ANB 屏蔽二维码读取器
+BOX_ST
+;上抛数据.LOADING[1].序号:=上抛数据.LOADING[2].序号+1;
+;上抛数据.LOADING[1].年:=CM700;
+;上抛数据.LOADING[1].月:=CM701;
+;上抛数据.LOADING[1].日:=CM702;
+;上抛数据.LOADING[1].时:=CM703;
+;上抛数据.LOADING[1].分:=CM704;
+;上抛数据.LOADING[1].秒:=CM705;
+;上抛数据.LOADING[1].载具码:=上抛数据.Robot_R.载具码;
+;上抛数据.LOADING[1].产品码1:=上抛数据.Robot_R.产品码1;
+;上抛数据.LOADING[1].产品码2:=上抛数据.Robot_R.产品码2;
+;上抛数据.LOADING[1].产品码3:=上抛数据.Robot_R.产品码3;
+;上抛数据.LOADING[1].产品码4:=上抛数据.Robot_R.产品码4;
+;上抛数据.LOADING[1].产品码5:=上抛数据.Robot_R.产品码5;
+;上抛数据.LOADING[1].产品码6:=上抛数据.Robot_R.产品码6;
+;上抛数据.LOADING[1].产品码7:=上抛数据.Robot_R.产品码7;
+;上抛数据.LOADING[1].产品码8:=上抛数据.Robot_R.产品码8;
+;IF 上抛数据.LOADING[1].序号=101 THEN
+;上抛数据.LOADING[1].序号:=1;
+;END_IF;
+;上抛数据.Robot_R.年:=0;
+;上抛数据.Robot_R.月:=0;
+;上抛数据.Robot_R.日:=0;
+;上抛数据.Robot_R.时:=0;
+;上抛数据.Robot_R.分:=0;
+;上抛数据.Robot_R.秒:=0;
+;上抛数据.Robot_R.载具码:='';
+;上抛数据.Robot_R.产品码1:='';
+;上抛数据.Robot_R.产品码2:='';
+;上抛数据.Robot_R.产品码3:='';
+;上抛数据.Robot_R.产品码4:='';
+;上抛数据.Robot_R.产品码5:='';
+;上抛数据.Robot_R.产品码6:='';
+;上抛数据.Robot_R.产品码7:='';
+;上抛数据.Robot_R.产品码8:='';
+RUNG_COMMENT
+;等待退避完成信号
+LD _AlwaysOn             ; 始终ON
+AND= 工位自动步[#22] #40      ; 电镀设备工位
+LD 入料机退避完成               ; R34002
+OR HMI_退避完成
+OR 电镀设备屏蔽开启
+ANL
+FBEAND TON TON3 T#100ms ???
+RES 计时开始
+RES CT清零
+MOV #50 工位自动步[#22]       ; 电镀设备工位
+RES 产能加1                 ; 载板数
+RES 良品加1
+RES HMI_退避完成
+CON
+RES 等待电镀设备完成记忆
+CON
+RES PLC给入料机侧动作可能         ; R34104
+CON
+RES PLC给入料机侧入料中          ; R34102
+CON
+RES PLC给入料机侧入料完成         ; R34103
+RUNG_COMMENT
+;出料托举工位给产品入料阻挡1动作码执行完成信号 (等待动作码反馈)
+LD _AlwaysOn             ; 始终ON
+AND= 工位自动步[#22] #50      ; 电镀设备工位
+MPS
+OUT 载板托举工位给产品入料阻挡1动作码执行完成信号
+MPP
+ANB 上层入料阻挡1给出料托举工位允许发动作码信号
+MOV #0 工位自动步[#22]        ; 电镀设备工位
+END
+ENDH

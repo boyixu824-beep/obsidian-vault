@@ -1,0 +1,154 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_ZhongZhuan.value = 0
+t_p.INT_ZiJu.value = 0
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.REAL_YouLiao.value == 3 THEN
+    GOTO AAA
+ENDIF
+/*判断取产品位置*/
+IF t_p.Pro_DongZuo.value == 4 THEN
+    t_p.QuCP = t_p.QuCP_1
+    t_p.qcpx = t_p.qcpx_1
+ELSIF t_p.Pro_DongZuo.value == 5 THEN
+    t_p.QuCP = t_p.QuCP_2
+    t_p.qcpx = t_p.qcpx_2
+ELSE
+    Stop{}
+ENDIF
+/*取产品过度*/
+t_p.INT_CPB.value = 1
+MovJ{P=t_p.QuCP_GuoDu,B="RELATIVE"}
+/*取产品上*/
+t_p.INT_CPB.value = 2
+MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+/*取产品上*/
+t_p.INT_CPB.value = 3
+MovJOffset{RP=t_p.QuCP,TP=t_p.DCPOS_QuCP_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+/*取产品上*/
+t_p.INT_CPB.value = 4
+MovL{P=t_p.qcpx,V=t_s.V30,B="FINE"}
+t_p.INT_CPB.value = 5
+SetDO8421{beginPort=14,endPort=15,setV=1}
+SetDO8421{beginPort=16,endPort=17,setV=1}
+SetDO8421{beginPort=18,endPort=19,setV=1}
+SetDO8421{beginPort=20,endPort=21,setV=1}
+/*真空*/
+t_p.INT_CPB.value = 6
+MovL{P=t_p.QuCP,V=t_s.V30,B="FINE"}
+/*气缸*/
+/*真空*/
+Wait{T=t_p.INT_zk}
+WaitDI{IO=t_p.DI_zk1,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ZK1,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=t_p.INT_zk}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 20
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    t_p.INT_CPB.value = 21
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+    t_p.INT_CPB.value = 22
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    t_p.INT_CPB.value = 23
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-300,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    SetSimDO{SimIO=t_p.SimDO_ZK1,Val=0}
+    GOTO A
+ENDIF
+WaitDI{IO=t_p.DI_zk2,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ZK2,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=t_p.INT_zk}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 20
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    t_p.INT_CPB.value = 21
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    t_p.INT_CPB.value = 22
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    t_p.INT_CPB.value = 23
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-300,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    SetSimDO{SimIO=t_p.SimDO_ZK2,Val=0}
+    GOTO A
+ENDIF
+WaitDI{IO=t_p.DI_zk3,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ZK3,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=t_p.INT_zk}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 20
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    t_p.INT_CPB.value = 21
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    t_p.INT_CPB.value = 22
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    t_p.INT_CPB.value = 23
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-300,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    SetSimDO{SimIO=t_p.SimDO_ZK3,Val=0}
+    GOTO A
+ENDIF
+WaitDI{IO=t_p.DI_zk4,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ZK4,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 40",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+    t_p.Pro_DongZuo.value = t_p.DongZuo.value
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=t_p.INT_zk}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 20
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    t_p.INT_CPB.value = 21
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    t_p.INT_CPB.value = 22
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-10,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    t_p.INT_CPB.value = 23
+    MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-300,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+    SetSimDO{SimIO=t_p.SimDO_ZK4,Val=0}
+    GOTO A
+ENDIF
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+/*气缸交互*/
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 16",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+/*记忆有料*/
+t_p.INT_CPB.value = 7
+t_p.REAL_YouLiao.value = 3
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+/*取产品上*/
+MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+/*取产品上*/
+t_p.INT_CPB.value = 8
+MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="RELATIVE",C=t_s.C30}
+t_p.INT_CPB.value = 9
+MovJOffsetC{RP=t_p.QuCP,TPX=0,TPY=-250,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*取产品过度*/
+t_p.INT_CPB.value = 10
+MovL{P=t_p.QuCP_GuoDu_1,B="RELATIVE"}
+AAA:
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 24",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+CALL SaoMa2
+A:
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

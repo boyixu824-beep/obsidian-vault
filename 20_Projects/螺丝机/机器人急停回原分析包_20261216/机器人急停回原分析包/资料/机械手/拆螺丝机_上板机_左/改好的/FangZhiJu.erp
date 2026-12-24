@@ -1,0 +1,56 @@
+// InstParseVersion: V1.02
+Start:
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.INT_ZhongZhuan.value == 1 THEN
+    GOTO AAA
+ENDIF
+/*放治具过度*/
+t_p.INT_ZiJu.value = 8
+MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+t_p.INT_ZiJu.value = 22
+MovJ{P=t_p.FangZhiju_GuoDu_4,B="FINE"}
+t_p.INT_ZiJu.value = 9
+MovJ{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+t_p.INT_ZiJu.value = 10
+MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+AAA:
+t_p.INT_ZhongZhuan.value = 0
+/*放治具上*/
+t_p.INT_ZiJu.value = 12
+MovJOffset{RP=t_p.FangZhiJu,TP=t_p.DCPOS_FangZhiJu_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+t_p.INT_ZiJu.value = 13
+MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*放治具位*/
+t_p.INT_ZiJu.value = 14
+MovL{P=t_p.FangZhiJu,V=t_s.V100,B="FINE"}
+/*气缸*/
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 3",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+SetDO8421{beginPort=10,endPort=11,setV=1}
+t_p.INT_ZiJu.value = 15
+Wait{T=300}
+/*真空*/
+Wait{T=t_p.INT_zk}
+WaitDI{IO=t_p.DI_ZhiJu2,Val=1,T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetRtToErr{msg="真空报警",eid=90001}
+ENDIF
+--SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+/*气缸交互*/
+--WaitCondition{JudgeCondi="t_p.DongZuo.value == 3",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+/*有料记忆清除*/
+t_p.REAL_YouLiao.value = 1
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+/*放治具偏移1*/
+t_p.INT_ZiJu.value = 15
+MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100}
+/*放治具偏移2*/
+t_p.INT_ZiJu.value = 16
+MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+/*放治具过度*/
+--MovJ{P=t_p.FangZhiJu_GuoDu,B="RELATIVE",C=t_s.C30}
+t_p.INT_ZiJu.value = 17
+MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+t_p.INT_ZiJu.value = 0
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

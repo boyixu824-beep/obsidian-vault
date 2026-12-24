@@ -1,0 +1,134 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_CPB.value = 0
+t_p.INT_GaiBan.value = 0
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+IF t_p.REAL_YouLiao.value == 2 THEN
+    GOTO YL
+ENDIF
+SetDO8421{beginPort=10,endPort=11,setV=1}
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+t_p.REAL_Home.value = t_p.DongZuo.value
+/*根据动作码 获得示教取中转板位置*/
+t_p.ZhongZhuan = t_g.ZhuanZhuan [ t_p.Pre_Dongzuo.value ]
+--t_p.ZhongZhuan = t_g.ZhuanZhuan [ 1 ]
+/*机器人移动到过渡点*/
+t_p.INT_ZhongZhuan.value = 1
+MovJ{P=t_p.Qu_Zz_GuoDu,B="RELATIVE",C=t_s.C100}
+/*移动到取料上方*/
+t_p.INT_ZhongZhuan.value = 2
+MovLOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZhongZHuan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*直线下去取板位*/
+t_p.INT_ZhongZhuan.value = 3
+MovLOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZhongZhuan2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+/*到中转版位*/
+t_p.INT_ZhongZhuan.value = 4
+MovL{P=t_p.ZhongZhuan,V=t_s.V200,B="FINE"}
+/*气缸动作*/
+SetDO8421{beginPort=10,endPort=11,setV=2}
+Wait{T=300}
+WaitDI{IO=t_p.DI_qgsh,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    t_p.REAL_YouLiao.value = 1
+    SetSimDO{SimIO=t_p.SimDO_jqrjzgy1,Val=1}
+    SetRtToErr{msg="感应器报警",eid=90001}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 21",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_jqrjzgy1,Val=0}
+    SetDO8421{beginPort=10,endPort=11,setV=1}
+    Wait{T=300}
+    t_p.INT_ZhongZhuan.value = 4
+    MovL{P=t_p.ZhongZhuan,V=t_s.V200,B="FINE"}
+    t_p.INT_ZhongZhuan.value = 3
+    MovLOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZhongZhuan2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+    t_p.INT_ZhongZhuan.value = 2
+    MovLOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZhongZHuan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value >= 1 and t_p.DongZuo.value <= 10",T=0,InterEnable=0,Ret=t_p.INT_return}
+    Wait{T=30}
+    GOTO Start
+ENDIF
+WaitDI{IO=t_p.DI_qgshch1,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    t_p.REAL_YouLiao.value = 1
+    SetSimDO{SimIO=t_p.SimDO_jqrjzgy2,Val=1}
+    SetRtToErr{msg="感应器报警",eid=90001}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 21",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_jqrjzgy2,Val=0}
+    SetDO8421{beginPort=10,endPort=11,setV=1}
+    Wait{T=300}
+    t_p.INT_ZhongZhuan.value = 4
+    MovL{P=t_p.ZhongZhuan,V=t_s.V200,B="FINE"}
+    t_p.INT_ZhongZhuan.value = 3
+    MovLOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZhongZhuan2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+    t_p.INT_ZhongZhuan.value = 2
+    MovLOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZhongZHuan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value >= 1 and t_p.DongZuo.value <= 10",T=0,InterEnable=0,Ret=t_p.INT_return}
+    Wait{T=30}
+    GOTO Start
+ENDIF
+WaitDI{IO=t_p.DI_ZhiJu_2,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_jzhqgbj2,Val=1}
+    SetRtToErr{msg="气缸报警",eid=90001}
+    SetSimDO{SimIO=t_p.SimDO_jzhqgbj2,Val=0}
+ENDIF
+t_p.REAL_YouLiao.value = 2
+/*取中转板上提*/
+t_p.INT_ZhongZhuan.value = 5
+MovLOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZZ_shangti,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+--MovJOffset{RP=t_p.ZhongZhuan,TP=t_p.DCPOS_ZZ_shangti,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+/*移动过渡1位*/
+t_p.INT_ZhongZhuan.value = 6
+MovJ{P=t_p.Zz_GuoDu1,B="RELATIVE",C=t_s.C100}
+/*移动过渡2位*/
+t_p.INT_ZhongZhuan.value = 7
+MovJ{P=t_p.Zz_GuoDu4,B="RELATIVE",C=t_s.C100}
+/*移动过渡3位*/
+t_p.INT_ZhongZhuan.value = 8
+MovJ{P=t_p.Zz_GuoDu5,B="RELATIVE",C=t_s.C10}
+--MovJ{P=t_p.Zz_GuoDu3,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+/*移动到放中转板上方*/
+t_p.INT_ZhongZhuan.value = 9
+MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+YL:
+--SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+/*等待允许放板信号*/
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 21",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+/*慢速放板*/
+t_p.INT_ZhongZhuan.value = 10
+MovLOffsetC{RP=t_p.FangZZ,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+t_p.INT_ZhongZhuan.value = 11
+MovL{P=t_p.FangZZ,V=t_s.V80,B="FINE"}
+--MovL{P=t_p.FangZZ,V=t_s.V80,B="FINE"}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+/*等待气缸交互*/
+t_p.INT_ZhongZhuan.value = 12
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 15",T=0,InterEnable=0,Ret=t_p.INT_return}
+/*打开气缸*/
+SetDO8421{beginPort=10,endPort=11,setV=1}
+Wait{T=100}
+WaitDI{IO=t_p.DI_ZhiJu_1,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_jzhqgbj,Val=1}
+    SetRtToErr{msg="气缸报警",eid=90001}
+    SetSimDO{SimIO=t_p.SimDO_jzhqgbj,Val=0}
+ENDIF
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+t_p.REAL_YouLiao.value = 1
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+/*放板后 下提*/
+t_p.INT_ZhongZhuan.value = 12
+MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100}
+/*下提后 离开放板位*/
+t_p.INT_ZhongZhuan.value = 13
+MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+/*回原*/
+t_p.INT_ZhongZhuan.value = 14
+MovJ{P=t_p.cp12qd,B="RELATIVE",C=t_s.C100}
+t_p.INT_ZhongZhuan.value = 0
+End;

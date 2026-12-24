@@ -1,0 +1,43 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_ZhongZhuan.value = 0
+t_p.INT_NGBan.value = 0
+t_g.INT_FZZ.value = 0
+t_g.INT_QCPB.value = 0
+t_g.INT_QZZ.value = 0
+t_g.INT_QJT.value = 0
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+/*判断放盖板位置*/
+IF t_p.DongZuo.value == 19 THEN
+    t_p.GaiBan_Fang = t_p.GaiBan_Fang_1
+ELSIF t_p.DongZuo.value == 20 THEN
+    t_p.GaiBan_Fang = t_p.GaiBan_Fang_2
+ELSE
+    Stop{}
+ENDIF
+/*放盖板上*/
+t_g.INT_QGB.value = 4
+MovJOffset{RP=t_p.GaiBan_Fang,TP=t_p.DCPOS_FangGB,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C30}
+/*放盖板*/
+SetSimDO{SimIO=t_p.SimDO27_GaiBan_PD,Val=1}
+t_g.INT_QGB.value = 5
+MovL{P=t_p.GaiBan_Fang,V=t_s.V200,B="RELATIVE",C=t_s.C30}
+/*气缸*/
+SetDO8421{beginPort=14,endPort=15,setV=2}
+SetDO8421{beginPort=16,endPort=17,setV=2}
+SetDO8421{beginPort=18,endPort=19,setV=2}
+SetDO8421{beginPort=20,endPort=21,setV=2}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+Wait{T=t_p.INT_ZK}
+SetDO8421{beginPort=14,endPort=21,setV=0}
+/*有料记忆清除*/
+t_p.REAL_YouLiao.value = 1
+/*放盖板上*/
+t_g.INT_QGB.value = 6
+MovJOffset{RP=t_p.GaiBan_Fang,TP=t_p.DCPOS_FangGB,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+SetSimDO{SimIO=t_p.SimDO27_GaiBan_PD,Val=0}
+t_g.INT_QGB.value = 7
+MovJOffsetC{RP=t_p.GaiBan_Fang,TPX=0,TPY=100,TPZ=150,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+t_g.INT_QGB.value = 0
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+End;

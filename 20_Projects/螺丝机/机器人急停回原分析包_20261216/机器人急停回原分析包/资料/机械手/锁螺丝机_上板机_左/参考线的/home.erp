@@ -1,0 +1,13 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_ZhongZhuan.value = 0
+t_p.INT_CPB.value = 0
+t_p.INT_GaiBan.value = 0
+SetDO8421{beginPort=10,endPort=11,setV=1}
+SetDO8421{beginPort=14,endPort=15,setV=2}
+SetDO8421{beginPort=16,endPort=17,setV=2}
+SetDO8421{beginPort=18,endPort=19,setV=2}
+SetDO8421{beginPort=20,endPort=21,setV=2}
+Wait{T=200}
+SetDO8421{beginPort=14,endPort=21,setV=0}
+End;

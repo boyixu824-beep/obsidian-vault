@@ -1,0 +1,237 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_ZhongZhuan.value = 0
+t_p.INT_GaiBan.value = 0
+/*取产品程序*/
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+IF t_p.REAL_YouLiao.value == 4 or t_p.DongZuo.value == 24 or t_p.DongZuo.value == 25 THEN
+    /*执行跳转*/
+    t_p.Pre_Dongzuo.value = 16
+    t_p.INT_CPB.value = 10
+    MovJ{P=t_p.qhgd,B="RELATIVE",C=t_s.C100}
+    --MovJ{P=t_p.cp12qd,B="FINE"}
+    GOTO YL
+ENDIF
+/*获得取产品动作位置 */
+IF t_p.Pre_Dongzuo.value == 22 THEN
+    t_p.INT_CPB.value = 26
+    t_p.QuChanPin = t_p.QuChanPin_1
+    t_p.qcpx = t_p.qcpx_1
+    MovJ{P=t_p.QuChanPin_GuoDu,B="RELATIVE",C=t_s.C100}
+ELSIF t_p.Pre_Dongzuo.value == 23 THEN
+    t_p.INT_CPB.value = 27
+    t_p.QuChanPin = t_p.QuChanPin_2
+    t_p.qcpx = t_p.qcpx_2
+    MovJ{P=t_p.QuChanPin_GuoDu1,B="RELATIVE",C=t_s.C100}
+ELSIF t_p.DongZuo.value == 25 or t_p.DongZuo.value == 24 THEN
+    --t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    t_p.Pre_Dongzuo.value = 0
+    GOTO AAA
+ELSE
+    SetRtToErr{msg="产品动作位置出错",eid=90001}
+ENDIF
+/*判断是否有料记忆*/
+IF t_p.REAL_YouLiao.value == 4 THEN
+    /*执行跳转*/
+    t_p.Pre_Dongzuo.value = 16
+    GOTO YL
+ENDIF
+/*运行取产品过渡位*/
+/*运行取产品前方*/
+/*运行到取产品位*/
+--MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+t_p.INT_CPB.value = 1
+MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+t_p.INT_CPB.value = 2
+MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+t_p.INT_CPB.value = 3
+MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+t_p.INT_CPB.value = 4
+MovL{P=t_p.qcpx,V=t_s.V30,B="FINE"}
+SetDO8421{beginPort=14,endPort=15,setV=1}
+SetDO8421{beginPort=16,endPort=17,setV=1}
+SetDO8421{beginPort=18,endPort=19,setV=1}
+SetDO8421{beginPort=20,endPort=21,setV=1}
+t_p.INT_CPB.value = 5
+MovJ{P=t_p.QuChanPin,V=t_s.V50,B="FINE"}
+/*打开真空吸*/
+Wait{T=800}
+WaitDI{IO=t_p.DI_zk1,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk1,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk1,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 3
+    MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+    t_p.INT_CPB.value = 2
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    t_p.INT_CPB.value = 1
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+    t_p.Pre_Dongzuo.value = 0
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+WaitDI{IO=t_p.DI_zk2,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk2,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk2,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 3
+    MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+    t_p.INT_CPB.value = 2
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    t_p.INT_CPB.value = 1
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+    t_p.Pre_Dongzuo.value = 0
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+WaitDI{IO=t_p.DI_zk3,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk3,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk3,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 3
+    MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+    t_p.INT_CPB.value = 2
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    t_p.INT_CPB.value = 1
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+    t_p.Pre_Dongzuo.value = 0
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+WaitDI{IO=t_p.DI_zk4,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk4,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk4,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    t_p.INT_CPB.value = 3
+    MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+    t_p.INT_CPB.value = 2
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    t_p.INT_CPB.value = 1
+    MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+    t_p.Pre_Dongzuo.value = 0
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+/*等待气缸交互信号*/
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 16",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.REAL_YouLiao.value = 4
+t_p.INT_CPB.value = 6
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+t_p.INT_CPB.value = 7
+MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+t_p.INT_CPB.value = 8
+MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+t_p.INT_CPB.value = 9
+MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+/*取产品过渡*/
+/*放产品过渡*/
+t_p.INT_CPB.value = 10
+MovJ{P=t_p.qhgd,B="RELATIVE",C=t_s.C100}
+YL:
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+/*等待放1 放2信号*/
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 24 or t_p.DongZuo.value == 25",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+/*获取放产品坐标*/
+IF t_p.Pre_Dongzuo.value == 24 THEN
+    t_p.FangChanPin = t_p.FangCHanPin_1
+    t_p.BOOL_Fang.value = true
+    t_p.fcpjz = t_p.fcpjz1
+ELSIF t_p.Pre_Dongzuo.value == 25 THEN
+    t_p.FangChanPin = t_p.FangCHanPin_2
+    t_p.BOOL_Fang.value = false
+    t_p.fcpjz = t_p.fcpjz2
+ENDIF
+/*慢速放产品*/
+t_p.INT_CPB.value = 11
+MovLOffset{RP=t_p.FangChanPin,TP=t_p.DCPOS_FangCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+IF t_p.BOOL_Fang.value == true THEN
+    t_p.INT_CPB.value = 12
+    MovLOffsetC{RP=t_p.FangBan1_Xie,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    t_p.INT_CPB.value = 13
+    MovL{P=t_p.FangBan1_Xie,V=t_s.V30,B="FINE"}
+    t_p.INT_CPB.value = 14
+    MovLOffsetC{RP=t_p.FangBan1_Xie,TPX=2,TPY=0,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    t_p.INT_CPB.value = 19
+    MovL{P=t_p.FangChanPin,V=t_s.V30,B="FINE"}
+ELSE
+    t_p.INT_CPB.value = 15
+    MovLOffsetC{RP=t_p.FangBan2_Xie,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    t_p.INT_CPB.value = 16
+    MovL{P=t_p.FangBan2_Xie,V=t_s.V30,B="FINE"}
+    t_p.INT_CPB.value = 17
+    MovLOffsetC{RP=t_p.FangBan2_Xie,TPX=2,TPY=0,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    t_p.INT_CPB.value = 18
+    MovL{P=t_p.FangChanPin,V=t_s.V30,B="FINE"}
+ENDIF
+t_p.REAL_YouLiao.value = 1
+SetDO8421{beginPort=14,endPort=15,setV=2}
+SetDO8421{beginPort=16,endPort=17,setV=2}
+SetDO8421{beginPort=18,endPort=19,setV=2}
+SetDO8421{beginPort=20,endPort=21,setV=2}
+Wait{T=200}
+SetDO8421{beginPort=14,endPort=21,setV=0}
+t_p.REAL_YouLiao.value = 1
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+WaitSimAI{SimIO=t_p.SimAI_DongZuo,Val=0,T=0,InterEnable=0,Ret=t_p.INT_return}
+--t_p.REAL_YouLiao.value = 4
+/*放完产品上提*/
+t_p.INT_CPB.value = 20
+MovLOffsetC{RP=t_p.FangChanPin,TPX=0,TPY=0,TPZ=60,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+t_p.INT_CPB.value = 21
+MovL{P=t_p.fcpjz,V=t_s.V300,B="FINE"}
+t_p.INT_CPB.value = 22
+MovLOffsetC{RP=t_p.fcpjz,TPX=10,TPY=0,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300}
+--MovLOffsetC{RP=t_p.FangChanPin,TPX=0,TPY=0,TPZ=60,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+t_p.REAL_YouLiao.value = 1
+t_p.INT_CPB.value = 23
+MovLOffset{RP=t_p.FangChanPin,TP=t_p.DCPOS_FangCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*放产品过渡*/
+t_p.INT_CPB.value = 24
+MovJ{P=t_p.FangChanPin_GuoDu,B="RELATIVE"}
+/*会待机位*/
+t_p.INT_CPB.value = 25
+MovJ{P=t_p.cp12qd,B="FINE"}
+t_p.INT_CPB.value = 0
+AAA:
+End;

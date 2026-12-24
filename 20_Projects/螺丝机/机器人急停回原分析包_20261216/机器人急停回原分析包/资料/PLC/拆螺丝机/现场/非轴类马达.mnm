@@ -1,0 +1,63 @@
+DEVICE:59
+;MODULE:非轴类马达
+;MODULE_TYPE:2
+AREA_ST
+;//马达正转启动
+;IF  马达正转手动启动    THEN
+;	 马达正转启动:=TRUE;
+;	 马达停止:=FALSE;
+;	 马达反转启动:=FALSE;
+;END_IF;
+;
+;//马达反转启动
+;IF  马达反转手动启动    THEN
+;	 马达正转启动:=FALSE;
+;	 马达停止:=FALSE;
+;	 马达反转启动:=TRUE;
+;END_IF;
+;
+;//马达停止
+;IF  马达手动停止  THEN
+;	马达正转启动:=FALSE;
+;	马达反转启动:=FALSE;
+;	马达停止:=TRUE;
+;END_IF;
+;//马达正转启动输出
+;IF  马达正转启动  THEN
+;	 马达正转启动输出:=TRUE;
+;	ELSE
+;	 马达正转启动输出:=FALSE;
+;END_IF;
+;
+;//马达反转启动输出
+;IF  马达反转启动  THEN
+;	 马达反转启动输出:=TRUE;
+;	ELSE
+;	 马达反转启动输出:=FALSE;
+;END_IF;
+;
+;IF 马达停止 AND 程序_急停按钮 THEN
+;	马达正转启动输出:=FALSE;
+;	马达反转启动输出:=FALSE;
+;END_IF;
+;
+;//马达正转启动复位反转及停止
+;TON1(In := 马达正转启动, PT := E200, Q => 内部用[0]);
+;IF  马达正转启动 AND NOT 内部用[0]  THEN
+;	马达停止:=FALSE;
+;	马达反转启动:=FALSE;
+;END_IF;
+;//马达停止复位正转及反转
+;TON2(In := 马达停止, PT := E200, Q => 内部用[1]);
+;IF (马达停止 AND NOT 内部用[1]) or 程序_急停按钮  THEN
+;	马达正转启动:=FALSE;
+;	马达反转启动:=FALSE;
+;END_IF;
+;//马达反转启动复位停止及正转
+;TON3(In := 马达反转启动, PT := E200, Q => 内部用[2]);
+;IF  马达反转启动 AND NOT 内部用[2]  THEN
+;	马达停止:=FALSE;
+;	马达正转启动:=FALSE;
+;END_IF;
+END
+ENDH

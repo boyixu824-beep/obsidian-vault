@@ -1,0 +1,23 @@
+DEVICE:59
+;MODULE:SM5_电镀设备工位
+;MODULE_TYPE:0
+LD 自动单步运行中
+AND= 工位自动步[#24] #0       ; 电镀设备工位
+MOV #10 工位自动步[#24]       ; 电镀设备工位
+LD 自动单步运行中
+AND= 工位自动步[#24] #10      ; 电镀设备工位
+ANB 螺丝机工位单动中
+LD hmiyunxu
+OR 取料机退避完成               ; R34002
+ANL
+FBEAND TON ton2 T#100ms ???
+MPS
+RES PLC给取料机侧动作可能         ; R34104
+CON
+RES PLC给取料机侧取料中          ; R34102
+CON
+RES PLC给取料机侧取料完成         ; R34103
+MPP
+MOV #0 工位自动步[#24]        ; 电镀设备工位
+END
+ENDH

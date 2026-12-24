@@ -1,0 +1,79 @@
+// InstParseVersion: V1.02
+Start:
+bbb:
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 24 or t_p.DongZuo.value == 25 or t_p.DongZuo.value == 26 or t_p.DongZuo.value == 27",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+IF t_p.Pre_DongZuo.value == 24 THEN
+    GOTO sm1
+ELSIF t_p.Pre_DongZuo.value == 25 THEN
+    GOTO sm2
+ELSIF t_p.Pre_DongZuo.value == 26 THEN
+    GOTO sm3
+ELSIF t_p.Pre_DongZuo.value == 27 THEN
+    GOTO sm4
+ELSE
+    GOTO bbb
+ENDIF
+MovLOffset{RP=t_p.SaoMa_1,TP=t_l.DCPOS0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+/*到扫码1位*/
+sm1:
+MovL{P=t_p.SaoMa_1,B="FINE"}
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+/*输出到位信号*/
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 25 or t_p.DongZuo.value == 28",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+IF t_p.Pre_DongZuo.value == 28 THEN
+    MovL{P=t_p.smngdz1,V=t_s.V300,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 25 or t_p.DongZuo.value == 24",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_DongZuo.value = t_p.DongZuo.value
+    IF t_p.Pre_DongZuo.value == 24 THEN
+        GOTO aaa
+    ENDIF
+ENDIF
+sm2:
+MovL{P=t_p.SaoMa_2,B="RELATIVE",C=t_s.C10}
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+/*移动扫码2*/
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 26 or t_p.DongZuo.value == 29",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+IF t_p.Pre_DongZuo.value == 29 THEN
+    MovL{P=t_p.smngdz2,V=t_s.V300,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 25 or t_p.DongZuo.value == 26",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_DongZuo.value = t_p.DongZuo.value
+    IF t_p.Pre_DongZuo.value == 25 THEN
+        GOTO aaa
+    ENDIF
+ENDIF
+sm3:
+MovJ{P=t_p.SaoMa_3,B="RELATIVE",C=t_s.C10}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 27 or t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+IF t_p.Pre_DongZuo.value == 30 THEN
+    MovL{P=t_p.smngdz3,V=t_s.V300,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 27 or t_p.DongZuo.value == 26",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_DongZuo.value = t_p.DongZuo.value
+    IF t_p.Pre_DongZuo.value == 26 THEN
+        GOTO aaa
+    ENDIF
+ENDIF
+sm4:
+MovJ{P=t_p.SaoMa_4,B="RELATIVE",C=t_s.C100}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 22 or t_p.DongZuo.value == 31 or t_p.DongZuo.value == 23",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+IF t_p.Pre_DongZuo.value == 31 THEN
+    MovJ{P=t_p.smngdz4,V=t_s.V300,B="FINE"}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+    t_p.Pre_DongZuo.value = t_p.DongZuo.value
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 27 or t_p.DongZuo.value == 22",T=0,InterEnable=0,Ret=t_p.INT_return}
+    MovJ{P=t_p.SaoMa_4,B="RELATIVE",C=t_s.C10}
+ENDIF
+t_p.Pre_DongZuo.value = t_p.DongZuo.value
+aaa:
+End;

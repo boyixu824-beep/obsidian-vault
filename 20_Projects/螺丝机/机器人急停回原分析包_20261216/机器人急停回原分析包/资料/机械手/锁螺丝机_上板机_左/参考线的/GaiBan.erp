@@ -1,0 +1,166 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_ZhongZhuan.value = 0
+t_p.INT_CPB.value = 0
+t_p.Pre_Dongzuo.value = 0
+--SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+/*获取盖板的位置信息*/
+IF t_p.Pre_Dongzuo.value == 26 THEN
+    t_p.INT_GaiBan.value = 1
+    t_p.QuGaiBan = t_p.QuGaiBan_1
+    MovJ{P=t_p.gaiban_guodu,B="RELATIVE"}
+ELSIF t_p.Pre_Dongzuo.value == 27 THEN
+    t_p.INT_GaiBan.value = 2
+    t_p.QuGaiBan = t_p.QuGaiBan_2
+    MovJ{P=t_p.gaiban_guodu,B="RELATIVE"}
+ELSIF t_p.DongZuo.value == 28 or t_p.DongZuo.value == 29 or t_p.REAL_YouLiao.value == 3 THEN
+    GOTO YL
+ELSE
+    SetRtToErr{msg="盖板位置出错",eid=90001}
+ENDIF
+IF t_p.REAL_YouLiao.value == 3 THEN
+    GOTO YL
+ENDIF
+/*到盖板上方*/
+--MovJ{P=t_p.gaiban_guodu,B="RELATIVE"}
+t_p.INT_GaiBan.value = 3
+MovJOffset{RP=t_p.QuGaiBan,TP=t_p.DCPOS_QuGaiBan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*慢速取盖板*/
+t_p.INT_GaiBan.value = 4
+MovL{P=t_p.QuGaiBan,V=t_s.V30,B="FINE"}
+/*打开真空吸*/
+SetDO8421{beginPort=14,endPort=15,setV=1}
+SetDO8421{beginPort=16,endPort=17,setV=1}
+SetDO8421{beginPort=18,endPort=19,setV=1}
+SetDO8421{beginPort=20,endPort=21,setV=1}
+Wait{T=800}
+WaitDI{IO=t_p.DI_zk1,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk1,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 31",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk1,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    MovLOffsetC{RP=t_p.QuGaiBan,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    MovJOffset{RP=t_p.QuGaiBan,TP=t_p.DCPOS_QuGaiBan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    /*慢速取盖板*/
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+WaitDI{IO=t_p.DI_zk2,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk2,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 31",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk2,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    MovLOffsetC{RP=t_p.QuGaiBan,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    MovJOffset{RP=t_p.QuGaiBan,TP=t_p.DCPOS_QuGaiBan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    /*慢速取盖板*/
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+WaitDI{IO=t_p.DI_zk3,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk3,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 31",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk3,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    MovLOffsetC{RP=t_p.QuGaiBan,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    MovJOffset{RP=t_p.QuGaiBan,TP=t_p.DCPOS_QuGaiBan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    /*慢速取盖板*/
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+WaitDI{IO=t_p.DI_zk4,Val=1,T=t_p.INT_ZK,InterEnable=0,Ret=t_p.INT_return}
+IF t_p.INT_return.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_Zk4,Val=1}
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 31",T=0,InterEnable=0,Ret=t_p.INT_return}
+    t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+    SetSimDO{SimIO=t_p.SimDO_Zk4,Val=0}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=200}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    MovLOffsetC{RP=t_p.QuGaiBan,TPX=0,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    MovJOffset{RP=t_p.QuGaiBan,TP=t_p.DCPOS_QuGaiBan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    /*慢速取盖板*/
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+    GOTO AAA
+ENDIF
+t_p.REAL_YouLiao.value = 3
+/*取完盖板上提*/
+t_p.INT_GaiBan.value = 5
+MovLOffsetC{RP=t_p.QuGaiBan,TPX=0,TPY=0,TPZ=20,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V50,B="FINE"}
+/*到取盖板过渡位*/
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+YL:
+t_p.INT_GaiBan.value = 6
+MovJ{P=t_p.GeBanGuoDu,B="RELATIVE",C=t_s.C100}
+/*等待放盖板1  或 2信号*/
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 28 or t_p.DongZuo.value == 29",T=0,InterEnable=0,Ret=t_p.INT_return}
+t_p.Pre_Dongzuo.value = t_p.DongZuo.value
+/*放盖板位置获取*/
+IF t_p.Pre_Dongzuo.value == 28 THEN
+    t_p.FangGaiBan = t_p.FangGaiBan_1
+ELSIF t_p.Pre_Dongzuo.value == 29 THEN
+    t_p.FangGaiBan = t_p.FangGaiBan_2
+ELSE
+    SetRtToErr{msg="指令问题",eid=90001}
+ENDIF
+/*到放盖板位置上方*/
+t_p.INT_GaiBan.value = 7
+MovJOffset{RP=t_p.FangGaiBan,TP=t_p.DCPOS_FangGaiBan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+/*慢速放盖板*/
+t_p.INT_GaiBan.value = 8
+MovLOffsetC{RP=t_p.FangGaiBan,TPX=-20,TPY=0,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+t_p.INT_GaiBan.value = 9
+MovLOffsetC{RP=t_p.FangGaiBan,TPX=-10,TPY=0,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+t_p.INT_GaiBan.value = 10
+MovL{P=t_p.FangGaiBan,V=t_s.V10,B="FINE"}
+/*破真空*/
+SetDO8421{beginPort=14,endPort=15,setV=2}
+SetDO8421{beginPort=16,endPort=17,setV=2}
+SetDO8421{beginPort=18,endPort=19,setV=2}
+SetDO8421{beginPort=20,endPort=21,setV=2}
+Wait{T=200}
+SetDO8421{beginPort=14,endPort=21,setV=0}
+t_p.REAL_YouLiao.value = 1
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+WaitSimAI{SimIO=t_p.SimAI_DongZuo,Val=0,T=0,InterEnable=0,Ret=t_p.INT_return}
+/*放完盖板上提*/
+t_p.INT_GaiBan.value = 12
+MovJOffset{RP=t_p.FangGaiBan,TP=t_p.DCPOS_FangGaiBan,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+/*走盖板*/
+SetSimAO{SimIO=t_p.SimAO_DongZuo,Val=32}
+t_p.INT_GaiBan.value = 13
+MovJ{P=t_p.gaiban_guodu1,B="RELATIVE",C=t_s.C100}
+/*回待机位*/
+t_p.INT_GaiBan.value = 14
+MovJ{P=t_p.gb12qd,B="RELATIVE"}
+t_p.INT_GaiBan.value = 0
+AAA:
+End;

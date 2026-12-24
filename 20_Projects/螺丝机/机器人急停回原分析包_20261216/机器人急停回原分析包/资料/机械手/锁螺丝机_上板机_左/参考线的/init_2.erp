@@ -1,0 +1,208 @@
+// InstParseVersion: V1.02
+Start:
+SetOverRide{V=5}
+IF t_p.SimDI16.value == 1 THEN
+    t_p.REAL_YouLiao.value = 1
+    PulseSimOut{IO=t_p.SimDO16,Val=1,Time=1500,InterEnable=0}
+ENDIF
+--SetSimAO{SimIO=t_p.SimAO_DongZuo,Val=0}
+GetCurCPos{P=t_p.Here}
+IF t_p.REAL_YouLiao.value == 2 or t_p.REAL_YouLiao.value == 3 or t_p.REAL_YouLiao.value == 4 THEN
+    IF t_p.REAL_YouLiao.value == 2 THEN
+        GetCurCPos{P=t_p.Here}
+        --IF t_p.Here.x > 800 and t_p.Here.z < 1450 THEN
+            --t_p.Here.z = 1450
+            --MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE"}
+        --ENDIF
+        IF t_p.Here.x > 800 and t_p.Here.z < 1900 and t_p.Here.z > 1400 THEN
+            MovJ{P=t_p.Zz_GuoDu1,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJ{P=t_p.Zz_GuoDu4,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJ{P=t_p.Zz_GuoDu5,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+        ENDIF
+        IF t_p.Here.x > 500 and t_p.Here.x < 800 THEN
+            MovJ{P=t_p.Zz_GuoDu4,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJ{P=t_p.Zz_GuoDu5,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+        ENDIF
+        IF t_p.Here.x > -200 and t_p.Here.x < 500 THEN
+            MovJ{P=t_p.Zz_GuoDu5,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+        ENDIF
+        IF t_p.Here.x < -220 and t_p.Here.x > -300 and t_p.Here.z < 1196 THEN
+            IF t_p.Pre_Dongzuo.value == 15 THEN
+                SetDO8421{beginPort=10,endPort=11,setV=1}
+                MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300}
+                MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+                MovJ{P=t_p.cp12qd,B="RELATIVE",C=t_s.C100}
+            ELSE
+                MovJ{P=t_p.Zz_GuoDu5,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+                MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+            ENDIF
+        ENDIF
+        IF t_p.Here.x > 1400 and t_p.Here.z < 1400 THEN
+            GetCurCPos{P=t_p.Here}
+            t_p.Here.z = 1400
+            MovL{P=t_p.Here,V=t_s.V300,B="RELATIVE",C=t_s.C50}
+            MovJ{P=t_p.Zz_GuoDu1,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJ{P=t_p.Zz_GuoDu4,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJ{P=t_p.Zz_GuoDu5,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+        ENDIF
+        /*放中转品上方*/
+        MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+        GOTO Q
+        IF t_p.Here.x < -280 and t_p.Here.z > 1205 THEN
+            MovJOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZZ,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="RELATIVE",C=t_s.C100}
+            GOTO Q
+        ELSIF t_p.Here.x < -280 and t_p.Here.z < 1205 THEN
+            MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300}
+            /*下提后 离开放板位*/
+            MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+            MovJ{P=t_p.cp12qd,B="RELATIVE",C=t_s.C100}
+            GOTO Q
+        ENDIF
+    ENDIF
+    IF t_p.REAL_YouLiao.value == 3 THEN
+        --GetCurCPos{P=t_p.Here}
+        IF t_p.Here.x < -700 THEN
+            t_p.Here.x = -744
+            MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE"}
+            t_p.Here.z = 1500
+            MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE"}
+            MovJ{P=t_p.gaiban_guodu1,V=t_s.V200,B="RELATIVE",C=t_s.C50}
+            /*回待机位*/
+            MovJ{P=t_p.gb12qd,V=t_s.V200,B="RELATIVE"}
+        --ELSIF t_p.Here.x > -700 THEN
+            --t_p.Here.z = 1500
+            --MovL{P=t_p.FangGaiBan,V=t_s.V200,B="RELATIVE"}
+            --MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE",C=t_s.C20}
+            --MovJ{P=t_p.Home,V=t_s.V200,B="RELATIVE",C=t_s.C20}
+        ELSIF t_p.Here.x > -700 THEN
+            t_p.Here.z = 1500
+            MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE",C=t_s.C20}
+            MovJ{P=t_p.gaiban_guodu,B="RELATIVE"}
+            MovJ{P=t_p.Home,V=t_s.V200,B="RELATIVE",C=t_s.C20}
+        ELSE
+            t_p.Here.z = 1500
+            MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE",C=t_s.C20}
+            MovJ{P=t_p.Home,V=t_s.V200,B="RELATIVE",C=t_s.C20}
+        ENDIF
+    ENDIF
+    IF t_p.REAL_YouLiao.value == 4 THEN
+        IF t_p.Here.x > 300 THEN
+            t_p.QuChanPin = t_p.QuChanPin_2
+        ELSE
+            t_p.QuChanPin = t_p.QuChanPin_1
+        ENDIF
+        IF t_p.Here.x < -600 THEN
+            t_p.Here.z = 1500
+            MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE"}
+            MovJ{P=t_p.gaiban_guodu1,V=t_s.V200,B="RELATIVE",C=t_s.C50}
+            /*回待机位*/
+            MovJ{P=t_p.gb12qd,V=t_s.V200,B="RELATIVE"}
+        ELSIF t_p.Here.y > ( t_p.QuChanPin.y + t_p.DCPOS_QuCp1.dy ) THEN
+            IF t_p.Pre_Dongzuo.value == 22 THEN
+                SetDO8421{beginPort=14,endPort=15,setV=2}
+                SetDO8421{beginPort=16,endPort=17,setV=2}
+                SetDO8421{beginPort=18,endPort=19,setV=2}
+                SetDO8421{beginPort=20,endPort=21,setV=2}
+                Wait{T=200}
+                SetDO8421{beginPort=14,endPort=21,setV=0}
+            ENDIF
+            MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+            MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+            MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+            MovJ{P=t_p.cp12qd,V=t_s.V200,B="RELATIVE"}
+        ELSE
+            t_p.Here.z = 1600
+            MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE"}
+        ENDIF
+    ENDIF
+ELSIF t_p.REAL_YouLiao.value == 1 THEN
+    /*quchanpin*/
+    IF t_p.Here.y > ( t_p.QuChanPin.y + t_p.DCPOS_QuCp1.dy ) THEN
+        IF t_p.Here.x > 300 THEN
+            t_p.QuChanPin = t_p.QuChanPin_2
+        ELSE
+            t_p.QuChanPin = t_p.QuChanPin_1
+        ENDIF
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=200}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        --MovJOffsetC{RP=t_p.QuChanPin,TPX=0,TPY=-10,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+        MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCp1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+        MovJOffset{RP=t_p.QuChanPin,TP=t_p.DCPOS_QuCP3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C100}
+        MovJ{P=t_p.cp12qd,V=t_s.V200,B="RELATIVE"}
+        /*quzaiti*/
+    ELSIF t_p.Here.x > 1400 and t_p.Here.z < 900 THEN
+        IF t_p.Pre_Dongzuo.value == 1 THEN
+            t_p.Here.y = 291
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 2 THEN
+            t_p.Here.y = 222
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 3 THEN
+            t_p.Here.y = 156.5
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 4 THEN
+            t_p.Here.y = 81.5
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 5 THEN
+            t_p.Here.y = 11.75
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 6 THEN
+            t_p.Here.y = -58.4
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 7 THEN
+            t_p.Here.y = -127.4
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 8 THEN
+            t_p.Here.y = -200
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 9 THEN
+            t_p.Here.y = -267.7
+        ENDIF
+        IF t_p.Pre_Dongzuo.value == 10 THEN
+            t_p.Here.y = -337
+        ENDIF
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE",C=t_s.C10}
+        MovLOffsetC{RP=t_p.Here,TPX=0,TPY=0,TPZ=500,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="RELATIVE",C=t_s.C30}
+        MovJ{P=t_p.Home,V=t_s.V200,B="RELATIVE"}
+        SetDO8421{beginPort=10,endPort=11,setV=0}
+        /*fangzaiti*/
+    ELSIF t_p.Here.x < -280 and t_p.Here.z < 1200.6 THEN
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300}
+        /*下提后 离开放板位*/
+        MovLOffset{RP=t_p.FangZZ,TP=t_p.DCPOS_FangZz3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+        MovJ{P=t_p.cp12qd,B="RELATIVE",C=t_s.C100}
+    --ELSIF t_p.Here.x < 400 and t_p.Here.y < 1300 THEN
+        --MovJ{P=t_p.QuChanPin_GuoDu,V=t_s.V200,B="RELATIVE",C=t_s.C50}
+        --/*回待机位*/
+        --MovJ{P=t_p.gb12qd,V=t_s.V200,B="RELATIVE"}
+    ELSIF t_p.Here.x <= -700 and t_p.Here.y > 0 and t_p.Here.y < 900 THEN
+        t_p.Here.z = 1500
+        MovL{P=t_p.Here,B="RELATIVE"}
+        --MovJ{P=t_p.QuChanPin_GuoDu,V=t_s.V200,B="RELATIVE",C=t_s.C50}
+        /*回待机位*/
+        MovJ{P=t_p.qhgd,B="RELATIVE",C=t_s.C100}
+        MovJ{P=t_p.gb12qd,V=t_s.V200,B="RELATIVE"}
+    ELSE
+        GetCurCPos{P=t_p.Here}
+        t_p.Here.z = 1600
+        MovL{P=t_p.Here,V=t_s.V200,B="RELATIVE"}
+        MovJ{P=t_p.Home,V=t_s.V200,B="RELATIVE"}
+    ENDIF
+ENDIF
+MovJ{P=t_p.Home,V=t_s.V200,B="RELATIVE"}
+Q:
+t_p.Pre_Dongzuo.value = 0
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_Dongzuo}
+End;

@@ -1,0 +1,537 @@
+// InstParseVersion: V1.02
+Start:
+SetOverRide{V=3}
+IF t_p.REAL_YouLiao.value == 3 THEN
+    GetCurCPos{P=t_p.Here}
+    IF t_p.Here.x < 500 THEN
+        t_p.FangCP = t_p.FangCP_1
+    ELSE
+        t_p.FangCP = t_p.FangCP_2
+    ENDIF
+    IF t_p.INT_CPB.value == 8 THEN
+        t_p.INT_CPB.value = 8
+        MovLOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+        t_p.INT_CPB.value = 9
+        MovLOffsetC{RP=t_p.QuLiao,TPX=-200,TPY=0,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        t_p.INT_CPB.value = 10
+        MovJ{P=t_p.qlhtggd,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 9 THEN
+        t_p.INT_CPB.value = 9
+        MovLOffsetC{RP=t_p.QuLiao,TPX=-200,TPY=0,TPZ=300,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        t_p.INT_CPB.value = 10
+        MovJ{P=t_p.qlhtggd,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 10 THEN
+        t_p.INT_CPB.value = 10
+        MovJ{P=t_p.qlhtggd,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 11 THEN
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value >= 12 and t_p.INT_CPB.value <= 20 THEN
+        t_p.INT_CPB.value = 12
+        MovL{P=t_p.SaoMa_1,B="RELATIVE",C=t_s.C100}
+        --MovLOffset{RP=t_p.SaoMa_1,TP=t_l.DCPOS0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 21 or t_p.INT_CPB.value == 22 THEN
+        --t_p.INT_CPB.value = 21
+        --MovJ{P=t_p.FangCpGuoDu,B="RELATIVE"}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 23 THEN
+        t_p.INT_CPB.value = 21
+        MovJ{P=t_p.FangCpGuoDu,B="RELATIVE"}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 24 THEN
+        t_p.INT_CPB.value = 23
+        MovLOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCp,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C200}
+        t_p.INT_CPB.value = 21
+        MovJ{P=t_p.FangCpGuoDu,B="RELATIVE"}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 25 THEN
+        t_p.INT_CPB.value = 24
+        MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        t_p.INT_CPB.value = 23
+        MovLOffset{RP=t_p.FangCP,TP=t_p.DCPOS_FangCp,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C200}
+        t_p.INT_CPB.value = 21
+        MovJ{P=t_p.FangCpGuoDu,B="RELATIVE"}
+        t_p.INT_CPB.value = 11
+        MovL{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    ELSIF t_p.INT_CPB.value == 26 THEN
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=300}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        t_p.INT_CPB.value = 26
+        MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=20,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+        t_p.INT_CPB.value = 27
+        MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=300,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+        t_p.INT_CPB.value = 28
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 0
+        t_p.REAL_YouLiao.value = 1
+    ENDIF
+ELSIF t_p.REAL_YouLiao.value == 2 THEN
+    IF ( t_p.INT_Ban.value >= 5 and t_p.INT_Ban.value <= 25 ) or t_p.INT_Ban.value == 40 or t_p.INT_Ban.value == 41 THEN
+        IF t_p.INT_Ban.value == 5 THEN
+            GOTO Ban5
+        ELSIF t_p.INT_Ban.value == 6 THEN
+            GOTO Ban6
+        ELSIF t_p.INT_Ban.value == 41 THEN
+            GOTO Ban41
+        ELSIF t_p.INT_Ban.value == 7 THEN
+            GOTO Ban7
+        ELSIF t_p.INT_Ban.value == 8 THEN
+            GOTO Ban8
+        ELSIF t_p.INT_Ban.value == 9 THEN
+            GOTO Ban9
+        ELSIF t_p.INT_Ban.value == 10 THEN
+            GOTO Ban10
+        ELSIF t_p.INT_Ban.value == 11 THEN
+            GOTO Ban11
+        ELSIF t_p.INT_Ban.value == 12 THEN
+            GOTO Ban12
+        ELSIF t_p.INT_Ban.value == 13 THEN
+            GOTO Ban13
+        ELSIF t_p.INT_Ban.value == 14 THEN
+            GOTO Ban14
+        ELSIF t_p.INT_Ban.value == 15 THEN
+            GOTO Ban15
+        ELSIF t_p.INT_Ban.value == 16 THEN
+            GOTO Ban16
+        ELSIF t_p.INT_Ban.value == 17 THEN
+            GOTO Ban17
+        ELSIF t_p.INT_Ban.value == 18 THEN
+            GOTO Ban18
+        ELSIF t_p.INT_Ban.value == 19 THEN
+            GOTO Ban19
+        ELSIF t_p.INT_Ban.value == 20 THEN
+            GOTO Ban20
+        ELSIF t_p.INT_Ban.value == 21 THEN
+            GOTO Ban21
+        ELSIF t_p.INT_Ban.value == 22 THEN
+            GOTO Ban22
+        ELSIF t_p.INT_Ban.value == 23 THEN
+            GOTO Ban23
+        ELSIF t_p.INT_Ban.value == 24 THEN
+            GOTO Ban24
+        ELSIF t_p.INT_Ban.value == 25 THEN
+            GOTO Ban25
+        ELSIF t_p.INT_Ban.value == 40 THEN
+            GOTO Ban40
+        ENDIF
+        Ban5:
+        t_p.INT_Ban.value = 5
+        MovLOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz_3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+        Ban6:
+        t_p.INT_Ban.value = 6
+        MovJOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz_4,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C10}
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        --WaitCondition{JudgeCondi="t_p.DongZuo.value == 6",T=0,InterEnable=0,Ret=t_p.INT_return}
+        t_p.Pre_DongZuo.value = t_p.DongZuo.value
+        Ban41:
+        t_p.INT_Ban.value = 41
+        MovJOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz_5,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C100}
+        Ban7:
+        t_p.INT_Ban.value = 7
+        MovJ{P=t_p.fzhw,B="FINE"}
+        Ban8:
+        t_p.INT_Ban.value = 8
+        MovL{P=t_p.fzh90,B="FINE"}
+        Ban9:
+        t_p.INT_Ban.value = 9
+        MovL{P=t_p.fzh180,B="FINE"}
+        Ban10:
+        t_p.INT_Ban.value = 10
+        MovLOffsetC{RP=t_p.fzb180fzhw,TPX=0,TPY=0,TPZ=40,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        Ban11:
+        t_p.INT_Ban.value = 11
+        MovL{P=t_p.fzb180fzhw,V=t_s.V100,B="FINE"}
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        Wait{T=600}
+        WaitCondition{JudgeCondi="t_p.DI_ZhiJu1.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=0}
+        ENDIF
+        Ban12:
+        t_p.INT_Ban.value = 12
+        MovJOffsetC{RP=t_p.fzb180fzhw,TPX=0,TPY=0,TPZ=15,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V200,B="FINE"}
+        Ban13:
+        t_p.INT_Ban.value = 13
+        MovLOffsetC{RP=t_p.fzb180fzhw,TPX=200,TPY=0,TPZ=15,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+        Ban14:
+        t_p.INT_Ban.value = 14
+        MovL{P=t_p.fzh180,B="RELATIVE"}
+        Ban15:
+        t_p.INT_Ban.value = 15
+        MovL{P=t_p.fzh90,B="FINE"}
+        Ban16:
+        t_p.INT_Ban.value = 16
+        MovJ{P=t_p.fzhw,B="FINE"}
+        Ban17:
+        t_p.INT_Ban.value = 17
+        MovLOffsetC{RP=t_p.QUfmh,TPX=400,TPY=0,TPZ=-15,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        Ban18:
+        t_p.INT_Ban.value = 18
+        MovLOffsetC{RP=t_p.QUfmh,TPX=0,TPY=0,TPZ=-15,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+        Ban19:
+        t_p.INT_Ban.value = 19
+        MovL{P=t_p.QUfmh,V=t_s.V200,B="FINE"}
+        SetDO8421{beginPort=10,endPort=11,setV=2}
+        Wait{T=600}
+        WaitCondition{JudgeCondi="t_p.DI_qgsh.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO23_JiGuang,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO23_JiGuang,Val=0}
+        ENDIF
+        WaitCondition{JudgeCondi="t_p.DI_qgshch.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO24_JiGuang,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO24_JiGuang,Val=0}
+        ENDIF
+        WaitCondition{JudgeCondi="t_p.DI_ZhiJu2.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO26_JiaJu,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO26_JiaJu,Val=0}
+        ENDIF
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        Ban20:
+        t_p.INT_Ban.value = 20
+        MovLOffsetC{RP=t_p.QUfmh,TPX=0,TPY=0,TPZ=55,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300}
+        Ban21:
+        t_p.INT_Ban.value = 21
+        MovLOffsetC{RP=t_p.QUfmh,TPX=300,TPY=0,TPZ=80,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        Ban22:
+        t_p.INT_Ban.value = 22
+        MovL{P=t_p.qhgd,B="FINE"}
+        Ban23:
+        t_p.INT_Ban.value = 23
+        MovL{P=t_p.qhgd_1,B="RELATIVE"}
+        Ban24:
+        t_p.INT_Ban.value = 24
+        MovJ{P=t_p.qhgd_2zz,B="FINE"}
+        Ban25:
+        t_p.INT_Ban.value = 25
+        MovJ{P=t_p.qhgd_3zz,B="FINE"}
+        Ban40:
+        --t_p.INT_Ban.value = 40
+        --MovJ{P=t_p.qhgd_4zz,B="FINE"}
+    ENDIF
+    IF t_p.INT_Ban.value == 4 THEN
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        Wait{T=300}
+        SetDO8421{beginPort=10,endPort=11,setV=0}
+        t_p.INT_Ban.value = 3
+        MovLOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        t_p.INT_Ban.value = 2
+        MovJOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        t_p.INT_Ban.value = 1
+        MovJ{P=t_p.qzzgd,B="RELATIVE"}
+        MovJ{P=t_p.Home,B="RELATIVE"}
+        t_p.INT_Ban.value = 0
+    ENDIF
+    IF t_p.INT_Ban.value == 27 THEN
+        t_p.INT_Ban.value = 27
+        MovJ{P=t_p.fanggd,B="RELATIVE"}
+        --t_p.INT_Ban.value = 40
+        --MovJ{P=t_p.qhgd_4zz,B="FINE"}
+        t_p.INT_Ban.value = 25
+        MovJ{P=t_p.qhgd_3zz,B="FINE"}
+    ELSIF t_p.INT_Ban.value == 28 THEN
+        t_p.INT_Ban.value = 27
+        MovJ{P=t_p.fanggd,B="RELATIVE"}
+        --t_p.INT_Ban.value = 40
+        --MovJ{P=t_p.qhgd_4zz,B="FINE"}
+        t_p.INT_Ban.value = 25
+        MovJ{P=t_p.qhgd_3zz,B="FINE"}
+    ELSIF t_p.INT_Ban.value == 30 THEN
+        --t_p.INT_Ban.value = 40
+        --MovJ{P=t_p.qhgd_4zz,B="FINE"}
+        t_p.INT_Ban.value = 25
+        MovJ{P=t_p.qhgd_3zz,B="FINE"}
+    ELSIF t_p.INT_Ban.value == 31 THEN
+        t_p.INT_Ban.value = 30
+        MovJ{P=t_p.fanggd,B="RELATIVE"}
+        --t_p.INT_Ban.value = 40
+        --MovJ{P=t_p.qhgd_4zz,B="FINE"}
+        t_p.INT_Ban.value = 25
+        MovJ{P=t_p.qhgd_3zz,B="FINE"}
+    ELSIF t_p.INT_Ban.value == 29 THEN
+        t_p.INT_Ban.value = 29
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        t_p.REAL_YouLiao.value = 1
+        WaitCondition{JudgeCondi="t_p.DI_ZhiJu1.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=0}
+        ENDIF
+        t_p.REAL_YouLiao.value = 1
+        t_p.INT_Ban.value = 33
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 34
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 33 THEN
+        t_p.INT_Ban.value = 33
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 34
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 34 THEN
+        t_p.INT_Ban.value = 34
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 35 THEN
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 32 THEN
+        t_p.INT_Ban.value = 32
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        t_p.REAL_YouLiao.value = 1
+        WaitCondition{JudgeCondi="t_p.DI_ZhiJu1.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=0}
+        ENDIF
+        t_p.REAL_YouLiao.value = 1
+        t_p.INT_Ban.value = 36
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 37
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 36 THEN
+        t_p.INT_Ban.value = 36
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 37
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 37 THEN
+        t_p.INT_Ban.value = 37
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 38 THEN
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 39 THEN
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ENDIF
+ELSIF t_p.REAL_YouLiao.value == 1 or t_p.REAL_YouLiao.value == 0 THEN
+    GetCurCPos{P=t_p.Here}
+    IF t_p.Here.x < 500 THEN
+        t_p.FangCP = t_p.FangCP_1
+    ELSE
+        t_p.FangCP = t_p.FangCP_2
+    ENDIF
+    IF t_p.INT_CPB.value == 1 THEN
+        MovJ{P=t_p.Home,B="RELATIVE"}
+    ELSIF t_p.INT_CPB.value >= 2 and t_p.INT_CPB.value <= 7 THEN
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=300}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        MovJ{P=t_p.Home,B="RELATIVE"}
+    ELSIF t_p.INT_CPB.value == 26 THEN
+        t_p.INT_CPB.value = 26
+        MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=20,TPZ=10,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        t_p.INT_CPB.value = 27
+        MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=300,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+        t_p.INT_CPB.value = 28
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 0
+    ELSIF t_p.INT_CPB.value == 27 THEN
+        t_p.INT_CPB.value = 27
+        MovLOffsetC{RP=t_p.FangCP,TPX=0,TPY=300,TPZ=100,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+        t_p.INT_CPB.value = 28
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 0
+    ELSIF t_p.INT_CPB.value == 28 THEN
+        t_p.INT_CPB.value = 28
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_CPB.value = 0
+    ENDIF
+    IF t_p.INT_Ban.value == 1 THEN
+        MovJ{P=t_p.Home,B="RELATIVE"}
+    ELSIF t_p.INT_Ban.value == 2 THEN
+        t_p.INT_Ban.value = 1
+        MovJ{P=t_p.qzzgd,B="RELATIVE"}
+        MovJ{P=t_p.Home,B="RELATIVE"}
+    ELSIF t_p.INT_Ban.value == 3 THEN
+        t_p.INT_Ban.value = 2
+        MovJOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        t_p.INT_Ban.value = 1
+        MovJ{P=t_p.qzzgd,B="RELATIVE"}
+        MovJ{P=t_p.Home,B="RELATIVE"}
+    ELSIF t_p.INT_Ban.value == 4 THEN
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        Wait{T=300}
+        SetDO8421{beginPort=10,endPort=11,setV=0}
+        t_p.INT_Ban.value = 3
+        MovLOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        t_p.INT_Ban.value = 2
+        MovJOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        t_p.INT_Ban.value = 1
+        MovJ{P=t_p.qzzgd,B="RELATIVE"}
+        MovJ{P=t_p.Home,B="RELATIVE"}
+    ELSIF t_p.INT_Ban.value == 5 THEN
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        Wait{T=300}
+        SetDO8421{beginPort=10,endPort=11,setV=0}
+        t_p.INT_Ban.value = 4
+        MovL{P=t_p.Qu_ZhongZHuan,V=t_s.V100,B="FINE"}
+        t_p.INT_Ban.value = 3
+        MovLOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz_2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        t_p.INT_Ban.value = 2
+        MovJOffset{RP=t_p.Qu_ZhongZHuan,TP=t_p.DCPOS_QuZz,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+        t_p.INT_Ban.value = 1
+        MovJ{P=t_p.qzzgd,B="RELATIVE"}
+        MovJ{P=t_p.Home,B="RELATIVE"}
+    ELSIF t_p.INT_Ban.value == 29 THEN
+        t_p.INT_Ban.value = 29
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        t_p.REAL_YouLiao.value = 1
+        WaitCondition{JudgeCondi="t_p.DI_ZhiJu1.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=0}
+        ENDIF
+        t_p.REAL_YouLiao.value = 1
+        t_p.INT_Ban.value = 33
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 34
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 33 THEN
+        t_p.INT_Ban.value = 33
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 34
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 34 THEN
+        t_p.INT_Ban.value = 34
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 35 THEN
+        t_p.INT_Ban.value = 35
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 32 THEN
+        t_p.INT_Ban.value = 32
+        SetDO8421{beginPort=10,endPort=11,setV=1}
+        t_p.REAL_YouLiao.value = 1
+        WaitCondition{JudgeCondi="t_p.DI_ZhiJu1.value == 1",T=0,InterEnable=0,Ret=t_p.INT_return}
+        IF t_p.INT_return.value ~= 0 THEN
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=1}
+            SetRtToErr{msg="激光感应器",eid=90001}
+            SetSimDO{SimIO=t_p.SimDO25_JiaJu,Val=0}
+        ENDIF
+        t_p.REAL_YouLiao.value = 1
+        t_p.INT_Ban.value = 36
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 37
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 36 THEN
+        t_p.INT_Ban.value = 36
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 37
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 37 THEN
+        t_p.INT_Ban.value = 37
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD2,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 38 THEN
+        t_p.INT_Ban.value = 38
+        MovLOffset{RP=t_p.FangOK,TP=t_p.DCPOS_Fang_GD3,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ELSIF t_p.INT_Ban.value == 39 THEN
+        t_p.INT_Ban.value = 39
+        MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+        t_p.INT_Ban.value = 0
+    ENDIF
+ENDIF
+t_p.INT_Ban.value = 0
+t_p.INT_CPB.value = 0
+End;

@@ -1,0 +1,160 @@
+DEVICE:59
+;MODULE:整机排出程序
+;MODULE_TYPE:0
+RUNG_COMMENT
+;给各工位开始排出信号
+LD HMI_排出                ; 排出工位里剩下的载板
+MPS
+SET 左机器人动作码优先级排序工位排出中
+CON
+SET 与机器人放盖板交互工位排出中
+CON
+SET 载板拆料工位排出中
+CON
+SET 产品中转2排出中
+CON
+SET 产品中转1排出中
+CON
+SET 分度盘工位排出中
+CON
+SET 治具搬运工位排出中
+CON
+SET 出料托举工位排出中
+CON
+SET 载板移栽工位排出中
+CON
+SET 载板接料工位排出中
+CON
+SET 小推车下料工位排出中
+MPP
+SET 进料流水线排出中
+CON
+SET 螺丝机回收工位排出中
+CON
+SET 产品上料移栽工位排出中
+CON
+SET 下层出料流水线顶升工位排出中
+CON
+SET 下层出料流水线工位排出中
+CON
+SET 空盘出料升降皮带排出中
+CON
+SET 产品入料流水线阻挡3排出中
+CON
+SET 产品入料流水线阻挡2排出中
+CON
+SET 产品入料流水线阻挡1排出中
+RUNG_COMMENT
+;等待各工位排出完成
+LD HMI_排出                ; 排出工位里剩下的载板
+AND 载板接料工位排出完成
+AND 载板移栽工位排出完成
+AND 出料托举工位排出完成
+LD 治具搬运工位排出完成
+OR _AlwaysOn             ; 始终ON
+ANL
+AND 分度盘工位排出完成
+AND 产品入料流水线阻挡1排出完成
+AND 产品入料流水线阻挡2排出完成
+AND 产品入料流水线阻挡3排出完成
+AND 空盘出料升降皮带排出完成
+AND 下层出料流水线工位排出完成
+AND 下层出料流水线顶升工位排出完成
+AND 产品上料移栽工位排出完成
+AND 产品中转1排出完成
+AND 产品中转2排出完成
+AND 螺丝回收工位排出完成
+AND 载板拆料工位排出完成
+AND 进料流水线排出完成
+AND 与机器人放盖板交互工位排出完成
+AND 左机器人动作码优先级排序工位排出完成
+SET 整机全部工位排出完成
+LD 整机全部工位排出完成
+ANB 自动单步运行中
+ORF HMI_排出               ; 排出工位里剩下的载板
+MPS
+RES 左机器人动作码优先级排序工位排出中
+CON
+RES 与机器人放盖板交互工位排出中
+CON
+RES 载板拆料工位排出中
+CON
+RES 产品中转2排出中
+CON
+RES 产品中转1排出中
+CON
+RES 分度盘工位排出中
+CON
+RES 治具搬运工位排出中
+CON
+RES 出料托举工位排出中
+CON
+RES 载板移栽工位排出中
+CON
+RES 载板接料工位排出中
+CON
+RES 小推车下料工位排出中
+MRD
+RES 进料流水线排出中
+CON
+RES 螺丝机回收工位排出中
+CON
+RES 产品上料移栽工位排出中
+CON
+RES 下层出料流水线顶升工位排出中
+CON
+RES 下层出料流水线工位排出中
+CON
+RES 空盘出料升降皮带排出中
+CON
+RES 产品入料流水线阻挡3排出中
+CON
+RES 产品入料流水线阻挡2排出中
+CON
+RES 产品入料流水线阻挡1排出中
+MRD
+RES 下层出料流水线工位排出完成
+CON
+RES 空盘出料升降皮带排出完成
+CON
+RES 产品入料流水线阻挡3排出完成
+CON
+RES 产品入料流水线阻挡2排出完成
+CON
+RES 产品入料流水线阻挡1排出完成
+CON
+RES 分度盘工位排出完成
+CON
+RES 治具搬运工位排出完成
+CON
+RES 出料托举工位排出完成
+CON
+RES 载板移栽工位排出完成
+CON
+RES 载板接料工位排出完成
+CON
+RES 小推车下料工位排出完成
+MRD
+RES 进料流水线排出完成
+CON
+RES 载板拆料工位排出完成
+CON
+RES 与机器人放盖板交互工位排出完成
+CON
+RES 左机器人动作码优先级排序工位排出完成
+CON
+RES 螺丝回收工位排出完成
+CON
+RES 产品中转2排出完成
+CON
+RES 产品中转1排出完成
+CON
+RES 产品上料移栽工位排出完成
+CON
+RES 下层出料流水线顶升工位排出完成
+MPP
+RES HMI_排出               ; 排出工位里剩下的载板
+CON
+RES 整机全部工位排出完成
+END
+ENDH

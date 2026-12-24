@@ -1,0 +1,321 @@
+DEVICE:59
+;MODULE:机器人程序
+;MODULE_TYPE:0
+RUNG_COMMENT
+;机器人全局速度映射
+AREA_ST
+;//左机器人速度转换
+;左机器人输出变量[16]:=左机器人速度中转;
+;//左机器人速度限制
+;IF HMI_左机器人全局速度设置>100 OR HMI_左机器人全局速度设置 <= 0 THEN
+;HMI_左机器人全局速度设置:= 50 ;
+;END_IF;
+;
+;//左机器人回原速度限制
+;IF HMI_左机器人全局回原速度设置>100 OR HMI_左机器人全局回原速度设置 <= 0 THEN
+;HMI_左机器人全局回原速度设置:= 50 ;
+;END_IF;
+;
+;F_TRIG1(CLK := 左机器人速度写入 );
+;IF F_TRIG1.Q THEN
+;左机器人输出BYTE变量[5]:=FALSE;
+;END_IF;
+;
+;IF 左机器人速度写入 AND NOT HMI_手自动切换 THEN
+;左机器人输出变量[16]:=HMI_左机器人全局速度设置;
+;左机器人输出BYTE变量[5]:=TRUE;
+;END_IF;
+;
+;//右机器人速度转换
+;右机器人输出变量[16]:=右机器人速度中转;
+;//右机器人速度限制
+;IF HMI_右机器人全局速度设置>100 OR HMI_右机器人全局速度设置 <= 0 THEN
+;HMI_右机器人全局速度设置:= 50 ;
+;END_IF;
+;
+;//右机器人回原速度限制
+;IF HMI_右机器人全局回原速度设置>100 OR HMI_右机器人全局回原速度设置 <= 0 THEN
+;HMI_右机器人全局回原速度设置:= 50 ;
+;END_IF;
+;
+;F_TRIG2(CLK := 右机器人速度写入);
+;IF F_TRIG2.Q THEN
+;右机器人输出BYTE变量[5]:=FALSE;
+;END_IF;
+;
+;IF 右机器人速度写入 AND NOT HMI_手自动切换 THEN
+;右机器人输出变量[16]:=HMI_右机器人全局速度设置;
+;右机器人输出BYTE变量[5]:=TRUE;
+;END_IF;
+;
+;
+RUNG_COMMENT
+;机器人报警消除
+LDP 报警清除
+SET 左机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+SET 右机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+LDF 报警清除
+RES 左机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+RES 右机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+RUNG_COMMENT
+;启动机器人
+LDP 自动单步运行中
+OR HMI_单步连续
+SET 右机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+RES 右机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+RES 左机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+SET 左机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+RUNG_COMMENT
+;停止机器人
+LDF 自动单步运行中
+OR 程序_急停按钮
+ORF HMI_单步连续
+OR 停止按钮                  ; I14.5
+RES 右机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+SET 右机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+SET 左机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+RES 左机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+LD 程序_急停按钮
+MOV #0 左机器人初始化自动步
+MOV #0 右机器人初始化自动步
+SET 右机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+SET 左机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+RES 左机器人复位
+RES 右机器人复位
+RUNG_COMMENT
+;机器人回原点程序
+;
+;
+LD 左机器人复位
+AND= 左机器人初始化自动步 #0
+RES 左机器人复位完成
+CON
+MOV #5 左机器人初始化自动步
+RUNG_COMMENT
+;回原后赋予机器人初始速度
+LD 左机器人复位
+AND= 左机器人初始化自动步 #5
+MPS
+MOV HMI_左机器人全局回原速度设置 左机器人速度中转;写入左机器人回原速度
+MPP
+LD= HMI_左机器人全局回原速度设置 左机器人速度中转;写入左机器人回原速度
+FBEAND TON TON23 T#500MS ???
+ANL
+MOV #6 左机器人初始化自动步
+LD 左机器人复位
+AND= 左机器人初始化自动步 #6
+MPS
+SET 左机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+MPP
+LD 左机器人输出BYTE变量[#5]      ; PLC给机器人 设置全局速度
+FBEAND TON TON24 T#500MS ???
+ANL
+RES 左机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+CON
+MOV #10 左机器人初始化自动步
+RUNG_COMMENT
+;机器人暂停
+LD 左机器人复位
+AND= 左机器人初始化自动步 #10
+MPS
+SET 左机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+MPP
+FBEAND TON TON1 T#500MS ???
+MOV #20 左机器人初始化自动步
+RES 左机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+RUNG_COMMENT
+;机器人报警消除
+LD 左机器人复位
+AND= 左机器人初始化自动步 #20
+MPS
+FBEAND TON TON11 T#500ms ???
+SET 左机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+MPP
+FBEAND TON TON2 T#1000ms ???
+MOV #30 左机器人初始化自动步
+RES 左机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+RUNG_COMMENT
+;重新加载自启动程序
+LD 左机器人复位
+AND= 左机器人初始化自动步 #30
+MPS
+FBEAND TON TON12 T#500ms ???
+SET 左机器人输出BYTE变量[#3]     ; PLC给机器人 重新加载自启动程序（上升沿）
+MPP
+FBEAND TON TON3 T#1000ms ???
+MOV #40 左机器人初始化自动步
+RES 左机器人输出BYTE变量[#3]     ; PLC给机器人 重新加载自启动程序（上升沿）
+RUNG_COMMENT
+;启动机器人
+LD 左机器人复位
+AND= 左机器人初始化自动步 #40
+MPS
+FBEAND TON TON13 T#500ms ???
+MEP
+SET 左机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+MRD
+FBEAND TON TON8 T#1000ms ???
+MEP
+RES 左机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+MRD
+AND 左机器人输入BYTE变量[#15]    ; 机器人给PLC 左机器人记忆清除完成
+SET 左机器人记忆清除完成
+MPP
+LD 左机器人当前状态反馈[#5]        ; 机器人回原完成
+ANB 左机器人记忆清除完成
+LD 左机器人输出BYTE变量[#15]     ; PLC给机器人 左机器人记忆清除
+AND 左机器人记忆清除完成
+ORL
+LD TON8.Q                ; 定时器输出
+OR 左机器人当前状态反馈[#5]        ; 机器人回原完成
+ANL
+ANL
+MOV #50 左机器人初始化自动步
+RUNG_COMMENT
+;回原后赋予机器人初始速度
+LD 左机器人复位
+AND= 左机器人初始化自动步 #50
+MPS
+MOV HMI_左机器人全局速度设置 左机器人速度中转;写入左机器人运行速度
+MPP
+LD= HMI_左机器人全局速度设置 左机器人速度中转;写入左机器人运行速度
+FBEAND TON TON17 T#500MS ???
+ANL
+MOV #60 左机器人初始化自动步
+LD 左机器人复位
+AND= 左机器人初始化自动步 #60
+MPS
+SET 左机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+MPP
+LD 左机器人输出BYTE变量[#5]      ; PLC给机器人 设置全局速度
+FBEAND TON TON18 T#500MS ???
+ANL
+MOV #0 左机器人初始化自动步
+RES 左机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+CON
+SET 左机器人复位完成
+CON
+RES 左机器人复位
+CON
+RES 左机器人输出BYTE变量[#15]    ; PLC给机器人 左机器人记忆清除
+CON
+RES 左机器人记忆清除完成
+CON
+RES 左机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+RUNG_COMMENT
+;机器人回原点程序
+;
+;
+LD 右机器人复位
+AND= 右机器人初始化自动步 #0
+RES 右机器人复位完成
+CON
+MOV #5 右机器人初始化自动步
+LD 右机器人复位
+AND= 右机器人初始化自动步 #5
+MPS
+MOV HMI_右机器人全局回原速度设置 右机器人速度中转;写入右机器人回原速度
+MPP
+LD= HMI_右机器人全局回原速度设置 右机器人速度中转;写入右机器人回原速度
+FBEAND TON TON25 T#500MS ???
+ANL
+MOV #6 右机器人初始化自动步
+LD 右机器人复位
+AND= 右机器人初始化自动步 #6
+MPS
+SET 右机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+MPP
+LD 右机器人输出BYTE变量[#5]      ; PLC给机器人 设置全局速度
+FBEAND TON TON26 T#500MS ???
+ANL
+RES 右机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+CON
+MOV #10 右机器人初始化自动步
+RUNG_COMMENT
+;机器人暂停 
+LD 右机器人复位
+AND= 右机器人初始化自动步 #10
+MPS
+SET 右机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+MPP
+FBEAND TON TON4 T#500MS ???
+MOV #20 右机器人初始化自动步
+RES 右机器人输出BYTE变量[#1]     ; PLC给机器人 暂停（长置）
+RUNG_COMMENT
+;机器人报警消除
+LD 右机器人复位
+AND= 右机器人初始化自动步 #20
+MPS
+FBEAND TON TON14 T#500ms ???
+SET 右机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+MPP
+FBEAND TON TON5 T#1000ms ???
+MOV #30 右机器人初始化自动步
+RES 右机器人输出BYTE变量[#4]     ; PLC给机器人 报警消除（上升沿）
+RUNG_COMMENT
+;重新加载自启动程序
+LD 右机器人复位
+AND= 右机器人初始化自动步 #30
+MPS
+FBEAND TON TON15 T#500ms ???
+SET 右机器人输出BYTE变量[#3]     ; PLC给机器人 重新加载自启动程序（上升沿）
+MPP
+FBEAND TON TON6 T#1000ms ???
+MOV #40 右机器人初始化自动步
+RES 右机器人输出BYTE变量[#3]     ; PLC给机器人 重新加载自启动程序（上升沿）
+RUNG_COMMENT
+;重新加载自启动程序
+LD 右机器人复位
+AND= 右机器人初始化自动步 #40
+MPS
+FBEAND TON TON16 T#500ms ???
+MEP
+SET 右机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+MRD
+FBEAND TON TON7 T#1000ms ???
+MEP
+RES 右机器人输出BYTE变量[#0]     ; PLC给机器人 启动（上升沿）
+MRD
+AND 右机器人输入BYTE变量[#15]    ; 机器人给PLC 左机器人记忆清除完成
+SET 右机器人记忆清除完成
+MPP
+LD 右机器人当前状态反馈[#5]        ; 右机器人回原完成
+ANB 右机器人记忆清除完成
+LD 右机器人输出BYTE变量[#15]     ; PLC给机器人 右机器人记忆清除
+AND 右机器人记忆清除完成
+AND 右机器人当前状态反馈[#5]       ; 右机器人回原完成
+ORL
+AND TON7.Q               ; 定时器输出
+ANL
+MOV #50 右机器人初始化自动步
+LD 右机器人复位
+AND= 右机器人初始化自动步 #50
+MPS
+MOV HMI_右机器人全局速度设置 右机器人速度中转;写入右机器人自动运行速度
+MPP
+LD= HMI_右机器人全局速度设置 右机器人速度中转;写入右机器人自动运行速度
+FBEAND TON TON19 T#500MS ???
+ANL
+MOV #60 右机器人初始化自动步
+LD 右机器人复位
+AND= 右机器人初始化自动步 #60
+MPS
+SET 右机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+MPP
+LD 右机器人输出BYTE变量[#5]      ; PLC给机器人 设置全局速度
+FBEAND TON TON20 T#500MS ???
+ANL
+MOV #0 右机器人初始化自动步
+RES 右机器人输出BYTE变量[#3]     ; PLC给机器人 重新加载自启动程序（上升沿）
+CON
+RES 右机器人输出BYTE变量[#5]     ; PLC给机器人 设置全局速度
+CON
+RES 右机器人输出BYTE变量[#15]    ; PLC给机器人 右机器人记忆清除
+CON
+SET 右机器人复位完成
+CON
+RES 右机器人记忆清除完成
+CON
+RES 右机器人复位
+END
+ENDH

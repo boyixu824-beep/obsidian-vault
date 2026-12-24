@@ -1,0 +1,112 @@
+// InstParseVersion: V1.02
+Start:
+t_p.INT_ZhongZhuan.value = 0
+t_p.INT_CPB.value = 0
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+IF t_p.REAL_YouLiao.value == 2 THEN
+    GOTO AAA
+ENDIF
+SetDO8421{beginPort=10,endPort=11,setV=1}
+IF t_p.DongZuo.value == 1 THEN
+    t_p.QuZhiJu = t_p.QuZhiJu1
+    t_p.BOOL_ZJ_1_2.value = true
+ELSIF t_p.DongZuo.value == 11 THEN
+    t_p.QuZhiJu = t_p.QuZhiJu2
+    t_p.BOOL_ZJ_1_2.value = false
+ELSE
+    Stop{}
+ENDIF
+/*取治具过度*/
+t_p.INT_ZiJu.value = 1
+MovJ{P=t_p.QuZhiJu_GuoDu,B="RELATIVE",C=t_s.C50}
+/*取治具前*/
+t_p.INT_ZiJu.value = 2
+MovJOffset{RP=t_p.QuZhiJu,TP=t_p.DCPOS_QuZhiJu_X,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE",C=t_s.C50}
+t_p.INT_ZiJu.value = 3
+MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=-20,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V300,B="FINE"}
+/*取治具*/
+t_p.INT_ZiJu.value = 4
+MovL{P=t_p.QuZhiJu,V=t_s.V100,B="RELATIVE",C=t_s.C30}
+/*气缸交互*/
+Stop{}
+SetDO8421{beginPort=10,endPort=11,setV=2}
+/*真空*/
+Wait{T=t_p.INT_zk}
+WaitCondition{JudgeCondi="t_p.DI_qgsh.value == 1",T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_zhqgbj1,Val=1}
+    SetRtToErr{msg="激光感应器",eid=90001}
+    SetSimDO{SimIO=t_p.SimDO_zhqgbj1,Val=0}
+ENDIF
+WaitCondition{JudgeCondi="t_p.DI_qgshch.value == 1",T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_zhqgbj2,Val=1}
+    SetRtToErr{msg="激光感应器",eid=90001}
+    SetSimDO{SimIO=t_p.SimDO_zhqgbj2,Val=0}
+ENDIF
+WaitCondition{JudgeCondi="t_p.DI_ZhiJu2.value == 1",T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ziju2,Val=1}
+    SetRtToErr{msg="夹具",eid=90001}
+    SetSimDO{SimIO=t_p.SimDO_ziju2,Val=0}
+ENDIF
+/*记忆有料*/
+t_p.REAL_YouLiao.value = 2
+/*取治具*/
+t_p.INT_ZiJu.value = 5
+MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=0,TPZ=400,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+t_p.INT_ZiJu.value = 6
+MovLOffsetC{RP=t_p.QuZhiJu,TPX=0,TPY=200,TPZ=400,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*取治具过度*/
+t_p.INT_ZiJu.value = 7
+MovJ{P=t_p.QuZhiJu_GuoDu_2,B="RELATIVE",C=t_s.C50}
+/*放治具过度*/
+t_p.INT_ZiJu.value = 8
+MovJ{P=t_p.FangZhiju_GuoDu_2,B="RELATIVE"}
+t_p.INT_ZiJu.value = 9
+MovL{P=t_p.FangZhiJu_GuoDu,B="FINE"}
+t_p.INT_ZiJu.value = 10
+MovJ{P=t_p.FangZhiju_GuoDu_3,B="RELATIVE"}
+t_p.INT_ZiJu.value = 11
+MovL{P=t_p.FangZhiju_GuoDu4,B="RELATIVE"}
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+AAA:
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 2",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+/*放治具上*/
+t_p.INT_ZiJu.value = 12
+MovJOffset{RP=t_p.FangZhiJu,TP=t_p.DCPOS_FangZhiJu_S,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+t_p.INT_ZiJu.value = 13
+MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=50,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+/*放治具位*/
+t_p.INT_ZiJu.value = 14
+MovL{P=t_p.FangZhiJu,V=t_s.V100,B="FINE"}
+/*气缸*/
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+WaitCondition{JudgeCondi="t_p.DongZuo.value == 3",T=0,InterEnable=0,Ret=t_p.INT_Retun}
+SetDO8421{beginPort=10,endPort=11,setV=1}
+t_p.INT_ZiJu.value = 15
+--Wait{T=300}
+/*真空*/
+WaitCondition{JudgeCondi="t_p.DI_ZhiJu1.value == 1",T=t_p.INT_zk,InterEnable=0,Ret=t_p.INT_Retun}
+IF t_p.INT_Retun.value ~= 0 THEN
+    SetSimDO{SimIO=t_p.SimDO_ziju1,Val=1}
+    SetRtToErr{msg="夹具",eid=90001}
+    SetSimDO{SimIO=t_p.SimDO_ziju1,Val=0}
+ENDIF
+t_p.REAL_YouLiao.value = 1
+t_p.Pro_DongZuo.value = t_p.DongZuo.value
+/*放治具偏移1*/
+t_p.INT_ZiJu.value = 15
+MovLOffsetC{RP=t_p.FangZhiJu,TPX=0,TPY=0,TPZ=-30,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100}
+/*放治具偏移2*/
+t_p.INT_ZiJu.value = 16
+MovLOffsetC{RP=t_p.FangZhiJu,TPX=350,TPY=0,TPZ=-30,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500}
+/*放治具过度*/
+--MovJ{P=t_p.FangZhiJu_GuoDu,B="RELATIVE",C=t_s.C30}
+t_p.INT_ZiJu.value = 17
+MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C30}
+t_p.INT_ZiJu.value = 0
+SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pro_DongZuo}
+--Wait{T=100}
+End;

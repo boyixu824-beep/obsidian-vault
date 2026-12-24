@@ -1,0 +1,168 @@
+// InstParseVersion: V1.02
+Start:
+RUN HouTai
+/*回原*/
+CALL init
+--PulseSimOut{IO=t_p.SimDO16,Val=1,Time=1500,InterEnable=0}
+PulseSimOut{IO=t_p.SimDO22,Val=1,Time=1500,InterEnable=0}
+Loop:
+IF t_p.DongZuo.value == 21 or t_p.DongZuo.value == 24 or t_p.DongZuo.value == 25 or t_p.DongZuo.value == 26 or t_p.DongZuo.value == 27 THEN
+    /*动作码复制*/
+    t_p.Pre_DongZuo.value = t_p.DongZuo.value
+    IF t_p.REAL_YouLiao.value == 3 and t_p.DongZuo.value == 24 or t_p.DongZuo.value == 25 or t_p.DongZuo.value == 26 or t_p.DongZuo.value == 27 THEN
+        GOTO YL
+    ENDIF
+    /*取料上方*/
+    MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+    MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+    /*到取料位*/
+    MovL{P=t_p.QuLiao,V=t_s.V100,B="FINE"}
+    /*IO真空吸*/
+    SetDO8421{beginPort=14,endPort=15,setV=1}
+    SetDO8421{beginPort=16,endPort=17,setV=1}
+    SetDO8421{beginPort=18,endPort=19,setV=1}
+    SetDO8421{beginPort=20,endPort=21,setV=1}
+    Wait{T=500}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    MovLOffsetC{RP=t_p.QuLiao,TPX=-0.7,TPY=0.7,TPZ=0,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    SetDO8421{beginPort=14,endPort=15,setV=2}
+    SetDO8421{beginPort=16,endPort=17,setV=2}
+    SetDO8421{beginPort=18,endPort=19,setV=2}
+    SetDO8421{beginPort=20,endPort=21,setV=2}
+    Wait{T=300}
+    SetDO8421{beginPort=14,endPort=21,setV=0}
+    MovLOffsetC{RP=t_p.QuLiao,TPX=-0.7,TPY=0.7,TPZ=4,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    MovLOffsetC{RP=t_p.QuLiao,TPX=0,TPY=0,TPZ=4,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V100,B="FINE"}
+    /*到取料位*/
+    MovL{P=t_p.QuLiao,V=t_s.V50,B="FINE"}
+    /*IO真空吸*/
+    SetDO8421{beginPort=14,endPort=15,setV=1}
+    SetDO8421{beginPort=16,endPort=17,setV=1}
+    SetDO8421{beginPort=18,endPort=19,setV=1}
+    SetDO8421{beginPort=20,endPort=21,setV=1}
+    Wait{T=500}
+    WaitCondition{JudgeCondi="t_p.DI_zk1.value == 1 or t_p.DI_zk2.value == 1 or t_p.DI_zk3.value == 1 or t_p.DI_zk4.value == 1",T=500,InterEnable=0,Ret=t_p.INT_return}
+    /*真空检测判断*/
+    IF t_p.INT_return.value ~= 0 THEN
+        SetSimDO{SimIO=t_p.SimDO_slpml,Val=1}
+        WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+        t_p.Pre_DongZuo.value = t_p.DongZuo.value
+        SetSimDO{SimIO=t_p.SimDO_slpml,Val=0}
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=300}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao1,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="RELATIVE"}
+        GOTO A
+    ENDIF
+    WaitDI{IO=t_p.DI_zk1,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+    IF t_p.INT_return.value ~= 0 THEN
+        SetSimDO{SimIO=t_p.SimDO_18,Val=1}
+        WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+        t_p.Pre_DongZuo.value = t_p.DongZuo.value
+        SetSimDO{SimIO=t_p.SimDO_18,Val=0}
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=300}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        GOTO A
+    ENDIF
+    WaitDI{IO=t_p.DI_zk2,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+    IF t_p.INT_return.value ~= 0 THEN
+        SetSimDO{SimIO=t_p.SimDO_19,Val=1}
+        --SetSimDO{SimIO=t_p.SimDO_19,Val=0}
+        WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+        t_p.Pre_DongZuo.value = t_p.DongZuo.value
+        SetSimDO{SimIO=t_p.SimDO_19,Val=0}
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=300}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        GOTO A
+    ENDIF
+    WaitDI{IO=t_p.DI_zk3,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+    IF t_p.INT_return.value ~= 0 THEN
+        SetSimDO{SimIO=t_p.SimDO_20,Val=1}
+        --SetSimDO{SimIO=t_p.SimDO_20,Val=0}
+        WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+        t_p.Pre_DongZuo.value = t_p.DongZuo.value
+        SetSimDO{SimIO=t_p.SimDO_20,Val=0}
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=300}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        GOTO A
+    ENDIF
+    WaitDI{IO=t_p.DI_zk4,Val=1,T=1000,InterEnable=0,Ret=t_p.INT_return}
+    IF t_p.INT_return.value ~= 0 THEN
+        SetSimDO{SimIO=t_p.SimDO_21,Val=1}
+        --SetSimDO{SimIO=t_p.SimDO_21,Val=0}
+        --MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        WaitCondition{JudgeCondi="t_p.DongZuo.value == 30",T=0,InterEnable=0,Ret=t_p.INT_return}
+        t_p.Pre_DongZuo.value = t_p.DongZuo.value
+        SetSimDO{SimIO=t_p.SimDO_21,Val=0}
+        SetDO8421{beginPort=14,endPort=15,setV=2}
+        SetDO8421{beginPort=16,endPort=17,setV=2}
+        SetDO8421{beginPort=18,endPort=19,setV=2}
+        SetDO8421{beginPort=20,endPort=21,setV=2}
+        Wait{T=300}
+        SetDO8421{beginPort=14,endPort=21,setV=0}
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        MovJOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,V=t_s.V500,B="FINE"}
+        --SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+        GOTO A
+    ENDIF
+    t_p.REAL_YouLiao.value = 3
+    /*取料上方400mm 处*/
+    MovLOffset{RP=t_p.QuLiao,TP=t_p.DCPOS_QuLiao,T="COORD",Tool=t_s.nullTool,Coord=t_s.World,B="FINE"}
+    MovLOffsetC{RP=t_p.QuLiao,TPX=-150,TPY=0,TPZ=200,TPA=0,T="COORD",Tool=t_s.nullTool,Coord=t_s.World}
+    MovJ{P=t_p.qlhtggd,B="RELATIVE",C=t_s.C100}
+    MovJ{P=t_p.qlhtggd_1,B="RELATIVE",C=t_s.C100}
+    --MovJ{P=t_p.Home,B="RELATIVE",C=t_s.C100}
+    /*输出动作到位信号*/
+    SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+    YL:
+    /*等待扫码1信号*/
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 24 or t_p.DongZuo.value == 25 or t_p.DongZuo.value == 26 or t_p.DongZuo.value == 27",T=0,InterEnable=0,Ret=t_p.INT_return}
+    /*执行扫码动作*/
+    CALL SaoMa1
+    IF t_p.Pre_DongZuo.value == 24 or t_p.Pre_DongZuo.value == 25 or t_p.Pre_DongZuo.value == 26 or t_p.Pre_DongZuo.value == 27 THEN
+        GOTO smcx
+    ENDIF
+    /*等待放1或者放2产品信号*/
+    WaitCondition{JudgeCondi="t_p.DongZuo.value == 22 or t_p.DongZuo.value == 23",T=0,InterEnable=0,Ret=t_p.INT_return}
+    /*执行放产品程序*/
+    CALL FangCp
+    IF 1 > 2 THEN
+        A:
+        t_p.Pre_DongZuo.value = 0
+        SetSimAOByVar{SimIO=t_p.SimAO_DongZuo,Var=t_p.Pre_DongZuo}
+    ENDIF
+ENDIF
+/*取中转板程序*/
+IF t_p.DongZuo.value == 1 THEN
+    CALL ZhongZhuan
+ENDIF
+Wait{T=20}
+smcx:
+GOTO Loop
+End;

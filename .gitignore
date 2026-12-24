@@ -17,3 +17,14 @@ Thumbs.db
 desktop.ini
 *.tmp
 *.bak
+
+# === 4. 项目大附件与大体积压缩包（防触发 GitHub 100 MB 单文件硬限与手机端爆存储）===
+*.7z
+*.rar
+*.exe
+*.msi
+*.iso
+*.mp4
+20_Projects/螺丝机/附件说明书/
+20_Projects/螺丝机/附件说明书.7z
+20_Projects/螺丝机/**/*.zip

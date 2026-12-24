@@ -1,0 +1,39 @@
+DEVICE:59
+;MODULE:中转平台二维码读取器
+;MODULE_TYPE:0
+RUNG_COMMENT
+;中转平台二维码读取/❶ 中转平台二维码开始读取 设为 ON，执行读取请求。
+LDP 中转平台二维码开始读取
+OR PLC给二维码读取器.ReadStartReq;Reading Start Request
+MPS
+LDB 二维码读取器给PLC.ReadCmplt ; Reading Complete
+ANB 扫码持续时间.q             ; 定时器输出
+ANL
+OUT PLC给二维码读取器.ReadStartReq;Reading Start Request
+MPP
+FBEXEC TON 扫码持续时间 T#1s ???
+RUNG_COMMENT
+;读取完成后把二维码传给自己的存储器里/❷二维码读取器给PLC.PrstReadCmplt.PrstReadCmplt（读取完成）变为 ON 后，将读取的字符串存入 中转平台二维码数据存储[#1] ～（读取字符串）。
+LDP 二维码读取器给PLC.ReadCmplt ; Reading Complete
+FUN StringMove 二维码读取器给PLC.ReadData 中转平台二维码数据存储[#1];Read Data
+RUNG_COMMENT
+;二维码读取完成信号映射
+LD 二维码读取器给PLC.ReadCmplt  ; Reading Complete
+ANB 二维码读取器给PLC.Error     ; Error
+ANB 二维码读取器给PLC.ReadErr   ; Reading Error
+OUT 中转平台二维码读取完成信号
+RUNG_COMMENT
+;读取完成后清零/❸ 同时将 PLC给二维码读取器.ReadCmpltClr（读取完成清除）设为 ON。
+LD 二维码读取器给PLC.ReadErr    ; Reading Error
+AND 复位按钮                 ; I14.6
+LD 二维码读取器给PLC.Error      ; Error
+AND 复位按钮                 ; I14.6
+ORL
+LDB 中转平台二维码开始读取
+AND 手自动切换
+FBEAND TON 扫码清除延时 T#200ms ???
+ORL
+OUT PLC给二维码读取器.ReadCmpltClr;Reading Complete Clear
+OUT PLC给二维码读取器.ErrorClr  ; Err Clr Transmission Buffer Clr
+END
+ENDH

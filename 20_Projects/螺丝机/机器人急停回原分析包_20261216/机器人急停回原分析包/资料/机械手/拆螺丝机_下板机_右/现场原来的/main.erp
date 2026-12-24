@@ -1,0 +1,51 @@
+// InstParseVersion: V1.02
+Start:
+/*并行*/
+/*回原*/
+RUN HouTai
+CALL init
+--RUN HouTai
+PulseSimOut{IO=t_p.SimDO_huiyuanwancheng,Val=1,Time=1500,InterEnable=0}
+Loop:
+/*取举托*/
+IF ( t_p.DongZuo.value == 11 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL QJT
+ENDIF
+/*放中转*/
+IF ( t_p.DongZuo.value == 13 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL FZZ
+ENDIF
+/*取盖板*/
+IF ( t_p.DongZuo.value == 15 or t_p.DongZuo.value == 16 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL QGB
+ENDIF
+/*放盖板*/
+IF ( t_p.DongZuo.value == 19 or t_p.DongZuo.value == 20 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL FGB
+ENDIF
+/*取产品*/
+IF ( t_p.DongZuo.value == 17 or t_p.DongZuo.value == 18 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL QCP
+ENDIF
+--/*放盖板*/
+--IF ( t_p.DongZuo.value == 19 or t_p.DongZuo.value == 20 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    --CALL FGB
+--ENDIF
+/*放产品*/
+IF ( t_p.DongZuo.value == 21 or t_p.DongZuo.value == 22 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL FCP
+ENDIF
+/*取中转*/
+IF ( t_p.DongZuo.value == 25 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL QuZZ
+ENDIF
+/*放板*/
+IF ( t_p.DongZuo.value >= 1 and t_p.DongZuo.value <= 10 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL FB
+ENDIF
+IF ( t_p.DongZuo.value == 27 or t_p.DongZuo.value == 28 or t_p.DongZuo.value == 29 ) and t_p.DongZuo.value ~= t_p.Pro_DongZuo.value THEN
+    CALL FNG
+ENDIF
+Wait{T=50}
+GOTO Loop
+End;

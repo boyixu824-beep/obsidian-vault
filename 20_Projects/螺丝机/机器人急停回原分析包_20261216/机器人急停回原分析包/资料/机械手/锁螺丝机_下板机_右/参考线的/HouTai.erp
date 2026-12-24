@@ -1,0 +1,9 @@
+// InstParseVersion: V1.02
+Start:
+/*获取动作码*/
+GetSimAIToVar{SimIO=t_p.SimAI_DongZuo,Var=t_p.DongZuo}
+/*返回当前有料信号*/
+SetSimAOByVar{SimIO=t_p.SimAO_YouLiao,Var=t_p.REAL_YouLiao}
+Wait{T=30}
+GOTO Start
+End;
