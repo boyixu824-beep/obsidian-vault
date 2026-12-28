@@ -4,6 +4,8 @@
   "attachmentFolderPath": "./assets",
   "newLinkFormat": "relative",
   "alwaysUpdateLinks": true,
+  "promptDelete": false,
+  "showUnsupportedFiles": true,
   "userIgnoreFilters": [
     "20_Projects/螺丝机/附件说明书/"
   ]
