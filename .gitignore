@@ -4,6 +4,7 @@
 .obsidian/graph.json
 .obsidian/community-plugins.json
 .obsidian/plugins/
+.obsidian/image-converter-image-alignments.json
 .trash/
 
 # === 2. AI 本地索引与向量缓存（体积巨大，严禁推上 GitHub！）===
@@ -28,9 +29,6 @@ desktop.ini
 20_Projects/螺丝机/附件说明书/
 20_Projects/螺丝机/附件说明书.7z
 20_Projects/螺丝机/**/*.zip
-
-
-
 
 # Ignore Smart Environment folder
 .smart-env
